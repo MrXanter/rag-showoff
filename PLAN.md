@@ -1,6 +1,6 @@
 ---
-status: awaiting-approval
-phase: 1
+status: in-progress
+phase: 2
 updated: 2026-12-22
 project: rag-showoff
 ---
@@ -103,11 +103,11 @@ rag-showoff/
   - Do: `src/rag_showoff/config.py` with `pydantic-settings`: model IDs + revisions, index artifact repo + version, Qdrant collection name, retrieval params (`top_k_dense`, `top_k_sparse`, `rrf_k`, `rerank_top_n`, `top_k_final`, `refusal_threshold`), generation params (`max_new_tokens=400`, temperature), paths, secrets from env; update `.env.example`; unit tests for defaults and env overrides.
   - Done when: `pytest tests/test_config.py` passes; no secrets hardcoded; defaults documented in README skeleton.
 
-## Phase 2: Corpus & offline ingestion [PENDING]
-- [ ] 2.1 Curate corpus
+## Phase 2: Corpus & offline ingestion [IN PROGRESS]
+- [x] 2.1 Curate corpus
   - Do: Select 30–40 EU legal/policy documents (regulations/directives/guidance) across 2–3 coherent themes (e.g., data protection, AI, digital markets). Write `scripts/fetch_corpus.py` to fetch EN, DE, FR versions from EUR-Lex/CELLAR (HTML or PDF), idempotent and checksummed. Create `data/corpus_manifest.yaml`: doc_id, CELEX id, title per language, lang, source_url, reuse/attribution, sha256, file path.
   - Done when: manifest validates; fetch script reproduces all files; every doc has EN+DE+FR (or documented exceptions); counts and total size recorded in Notes (target < 300 MB raw).
-- [ ] 2.2 Parsing
+- [ ] 2.2 Parsing ← CURRENT
   - Do: `ingest/parse.py` using Docling → normalized markdown/JSON per doc-language with headings, tables, page numbers, title; cache to `data/parsed/`; PyMuPDF fallback on Docling failure; log parse stats (pages, sections, tables, warnings).
   - Done when: parsed artifacts exist for all manifest docs; 3 docs spot-checked across languages; parser tests on 2 small fixtures; failures documented.
 - [ ] 2.3 Chunking
@@ -216,3 +216,4 @@ rag-showoff/
 - 2026-12-22 (1.3 CI): `.github/workflows/ci.yml` — push/PR on `main`, `actions/checkout@v7`, `astral-sh/setup-uv@v10.4.2` (exact tag; no floating `v10` tag exists), `python-version: "3.12"`, uv cache on `uv.lock`, `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy src`, `pytest --cov=rag_showoff --cov-report=term-missing`. Added `pytest-cov` 7.1.0. First run 51098048957 failed at Set up job (`Unable to resolve action astral-sh/setup-uv@v10`); fixed in `10f1dd5`. **Green run:** https://github.com/MrXanter/rag-showoff/actions/runs/51098247708 (commit `10f1dd5`). Checkpoint 1.3 complete.
 - 2026-12-22 (1.4 config): `src/rag_showoff/config.py` (`pydantic-settings` 2.16.4, `Settings` + cached `get_settings()`): model IDs/revisions (`LLM_ID=Qwen/Qwen3.5-9B`, `EMBEDDING_MODEL_ID=Qwen/Qwen3-Embedding-0.6B`, `RERANKER_MODEL_ID=Qwen/Qwen3-Reranker-0.6B`, revisions `main` until pinned), `embedding_dim=1024`, `judge_model_id=gemini-3.5-flash-lite`, `index_repo_id=MrXanter/rag-showoff-index`, `index_version=v1`, `qdrant_collection=rag_showoff`, retrieval defaults `top_k_dense=20`, `top_k_sparse=20`, `rrf_k=60`, `rerank_top_n=20`, `top_k_final=5`, `refusal_threshold=0.5`, generation `max_new_tokens=400`, `temperature=0.0`, paths (`data`, `data/raw`, `data/parsed`, `reports`), secrets `hf_token`/`gemini_api_key`/`groq_api_key` as `SecretStr`. `.env.example` lists all env vars; README has Configuration table. Evidence: `pytest tests/test_config.py` → 5 passed; full `make lint typecheck test` → ruff clean, mypy clean (7 files), 6 passed; tracked-file secret scan → no matches; CI green on `55ae014` (https://github.com/MrXanter/rag-showoff/actions/runs/51098627321). Checkpoint 1.4 complete.
 - 2026-12-22 (**Phase 1 gate report**): Done — 1.1 prerequisites (Gemini judge `gemini-3.5-flash-lite` verified, HF Dataset + ZeroGPU Space created, GitHub repo created, SSH deploy key working), 1.2 scaffold, 1.3 CI green, 1.4 config layer + tests. Evidence: commits `67d2c93`, `642fa3c`, `10f1dd5`, plus this checkpoint's commit; CI run https://github.com/MrXanter/rag-showoff/actions/runs/51098247708; `make lint typecheck test` clean; 6 tests pass. Key numbers: Python 3.12.14 local, embedding dim 1024, retrieval 20/20/RRF 60/rerank 20/top 5, refusal threshold 0.5, max_new_tokens 400. Repos: GitHub https://github.com/MrXanter/rag-showoff, Dataset https://huggingface.co/datasets/MrXanter/rag-showoff-index, Space https://huggingface.co/spaces/MrXanter/rag-showoff. Risks: model revisions still `main` (pin in 2.4/5.1); GitHub Actions secrets `GEMINI_API_KEY`/`HF_TOKEN` not yet set (needed Phases 4–5); Space still `NO_APP_FILE` until Phase 5; Qwen3.5-9B loader/latency on ZeroGPU decided in bake-off 5.1; Qdrant local cap ~8k chunks. **Next phase: Phase 2 — Corpus & offline ingestion (2.1 Curate corpus … 2.6 Ingestion tests). Awaiting user approval to start Phase 2.**
+- 2026-12-22 (2.1 corpus): **36 EU legal/policy documents curated across 3 themes** (data_protection: 12, ai: 12, digital_markets: 12). Created `scripts/fetch_corpus.py` (idempotent, checksummed, HTML/PDF with metadata XML) and `data/corpus_manifest.yaml`. Fetched **108 files** (102 HTML + 6 PDF) in EN/DE/FR from EUR-Lex/CELLAR via `https://publications.europa.eu/resource/celex/{CELEX}?language={eng|deu|fra}` (notice XML) and `https://publications.europa.eu/resource/celex/{CELEX}` with `Accept-Language` (HTML). **All 36 docs have all 3 languages** (no exceptions). Total raw size: **49.26 MB** (target < 300 MB ✅). Corpus SHA256: `058ef5163c705a0c05bff690892a28adf676746b8ab56dd1565399c43dd75ee6`. Manifest validates; fetch script re-runnable; `make lint typecheck test` clean.

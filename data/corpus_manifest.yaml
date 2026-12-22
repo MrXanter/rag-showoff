@@ -1,0 +1,1333 @@
+version: '1.0'
+created_at: '2026-12-22T16:07:37Z'
+corpus_sha256: 058ef5163c705a0c05bff690892a28adf676746b8ab56dd1565399c43dd75ee6
+documents:
+- doc_id: dp01_gdpr
+  celex: 32016R0679
+  theme: data_protection
+  titles:
+    en: REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      27 April 2016 on the protection of natural persons with regard to the processing
+      of personal data and on the free movement of such data, and repealing Directive
+      95/46/EC (General Data Protection Regulation) (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2016/679 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 27.
+      April 2016 zum Schutz natürlicher Personen bei der Verarbeitung personenbezogener
+      Daten, zum freien Datenverkehr und zur Aufhebung der Richtlinie 95/46/EG (Datenschutz-Grundverordnung)
+      (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2016/679 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 27 avril 2016
+      relatif à la protection des personnes physiques à l'égard du traitement des
+      données à caractère personnel et à la libre circulation de ces données, et abrogeant
+      la directive 95/46/CE (règlement général sur la protection des données) (Texte
+      présentant de l'intérêt pour l'EEE)
+  languages:
+    en:
+      file_path: data/raw/dp01_gdpr/en.html
+      file_type: html
+      sha256: 962539af03738bf552319ff4ce42d69e5f95a576307c4dfed7bf87e81b646b9d
+      size_bytes: 806864
+      source_url: http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T15:58:42Z'
+    de:
+      file_path: data/raw/dp01_gdpr/de.html
+      file_type: html
+      sha256: 219040a03cea829785c9f9752dcab9bfcee7b3c012092f5da8567640a816116d
+      size_bytes: 862613
+      source_url: http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T15:58:43Z'
+    fr:
+      file_path: data/raw/dp01_gdpr/fr.html
+      file_type: html
+      sha256: 27a2248cf0cf7c79a3ec7eae30b6e871817230d9f577632fed915181642144c2
+      size_bytes: 876858
+      source_url: http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T15:58:44Z'
+- doc_id: dp02_led
+  celex: 32016L0680
+  theme: data_protection
+  titles:
+    en: DIRECTIVE (EU) 2016/680 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27
+      April 2016 on the protection of natural persons with regard to the processing
+      of personal data by competent authorities for the purposes of the prevention,
+      investigation, detection or prosecution of criminal offences or the execution
+      of criminal penalties, and on the free movement of such data, and repealing
+      Council Framework Decision 2008/977/JHA
+    de: RICHTLINIE (EU) 2016/680 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 27.
+      April 2016 zum Schutz natürlicher Personen bei der Verarbeitung personenbezogener
+      Daten durch die zuständigen Behörden zum Zwecke der Verhütung, Ermittlung, Aufdeckung
+      oder Verfolgung von Straftaten oder der Strafvollstreckung sowie zum freien
+      Datenverkehr und zur Aufhebung des Rahmenbeschlusses 2008/977/JI des Rates
+    fr: DIRECTIVE (UE) 2016/680 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 27 avril 2016
+      relative à la protection des personnes physiques à l'égard du traitement des
+      données à caractère personnel par les autorités compétentes à des fins de prévention
+      et de détection des infractions pénales, d'enquêtes et de poursuites en la matière
+      ou d'exécution de sanctions pénales, et à la libre circulation de ces données,
+      et abrogeant la décision-cadre 2008/977/JAI du Conseil
+  languages:
+    en:
+      file_path: data/raw/dp02_led/en.html
+      file_type: html
+      sha256: d2b1de458484bd1538e10d68b456384c0ff524732d3f61a984f89f65d05e5a6c
+      size_bytes: 407399
+      source_url: http://publications.europa.eu/resource/cellar/182703d1-11bd-11e6-ba9a-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T15:58:44Z'
+    de:
+      file_path: data/raw/dp02_led/de.html
+      file_type: html
+      sha256: 0cdd7d9c863e9287d259ce9b1208d944e325f89a2163c79ff32a99d94e0ed4c3
+      size_bytes: 432261
+      source_url: http://publications.europa.eu/resource/cellar/182703d1-11bd-11e6-ba9a-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T15:59:12Z'
+    fr:
+      file_path: data/raw/dp02_led/fr.html
+      file_type: html
+      sha256: 8afd1b79924f0b6c6162b99a0ea137132eea9f36e50e1e06b7f45aa9b58d37b8
+      size_bytes: 444047
+      source_url: http://publications.europa.eu/resource/cellar/182703d1-11bd-11e6-ba9a-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T15:59:39Z'
+- doc_id: dp03_eudpr
+  celex: 32018R1725
+  theme: data_protection
+  titles:
+    en: REGULATION (EU) 2018/1725 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      23 October 2018 on the protection of natural persons with regard to the processing
+      of personal data by the Union institutions, bodies, offices and agencies and
+      on the free movement of such data, and repealing Regulation (EC) No 45/2001
+      and Decision No 1247/2002/EC (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2018/1725 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 23.
+      Oktober 2018 zum Schutz natürlicher Personen bei der Verarbeitung personenbezogener
+      Daten durch die Organe, Einrichtungen und sonstigen Stellen der Union, zum freien
+      Datenverkehr und zur Aufhebung der Verordnung (EG) Nr. 45/2001 und des Beschlusses
+      Nr. 1247/2002/EG (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2018/1725 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 23 octobre
+      2018 relatif à la protection des personnes physiques à l’égard du traitement
+      des données à caractère personnel par les institutions, organes et organismes
+      de l’Union et à la libre circulation de ces données, et abrogeant le règlement
+      (CE) n o 45/2001 et la décision n o 1247/2002/CE (Texte présentant de l’intérêt
+      pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dp03_eudpr/en.html
+      file_type: html
+      sha256: b5549d255f867febc0eb44419436fe67f140101ad48ca1c143ace15eda6dad83
+      size_bytes: 585020
+      source_url: http://publications.europa.eu/resource/cellar/999029ee-ed62-11e8-b690-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T15:59:55Z'
+    de:
+      file_path: data/raw/dp03_eudpr/de.html
+      file_type: html
+      sha256: ebf65f2347a0028ea483092d180b0b6a42c96827b5cecbb2dde7162dcafa60ba
+      size_bytes: 623325
+      source_url: http://publications.europa.eu/resource/cellar/999029ee-ed62-11e8-b690-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:00:11Z'
+    fr:
+      file_path: data/raw/dp03_eudpr/fr.html
+      file_type: html
+      sha256: a915bcc2e241283568b1d09f62e91052363e89a0721f79ebd5c1ce58fde037ab
+      size_bytes: 641521
+      source_url: http://publications.europa.eu/resource/cellar/999029ee-ed62-11e8-b690-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:00:28Z'
+- doc_id: dp04_eprivacy_dir
+  celex: 32002L0058
+  theme: data_protection
+  titles:
+    en: ''
+    de: ''
+    fr: ''
+  languages:
+    en:
+      file_path: data/raw/dp04_eprivacy_dir/en.pdf
+      file_type: pdf
+      sha256: 081fa36ca2a4c7cb80d8eecae545568c7a65d74e7d98c6ad8c9060edf7c220ff
+      size_bytes: 165451
+      source_url: http://publications.europa.eu/resource/cellar/cb5af945-9d9f-40e6-acee-bd0c5bb4ed0a.0004.02/DOC_1
+      fetched_at: '2026-12-22T16:00:35Z'
+    de:
+      file_path: data/raw/dp04_eprivacy_dir/de.pdf
+      file_type: pdf
+      sha256: f980c8df2f57a38c651c9228be64b6e3ecd29c6a51f68ace2935775d747cf050
+      size_bytes: 170106
+      source_url: http://publications.europa.eu/resource/cellar/cb5af945-9d9f-40e6-acee-bd0c5bb4ed0a.0002.02/DOC_1
+      fetched_at: '2026-12-22T16:00:52Z'
+    fr:
+      file_path: data/raw/dp04_eprivacy_dir/fr.pdf
+      file_type: pdf
+      sha256: 69ac6827e8cc897e691c707e54253340abc197668016a2b4cf7181de53b94374
+      size_bytes: 176689
+      source_url: http://publications.europa.eu/resource/cellar/cb5af945-9d9f-40e6-acee-bd0c5bb4ed0a.0007.02/DOC_1
+      fetched_at: '2026-12-22T16:01:08Z'
+- doc_id: dp05_dsa_data
+  celex: 32022R0868
+  theme: data_protection
+  titles:
+    en: REGULATION (EU) 2022/868 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      30 May 2022 on European data governance and amending Regulation (EU) 2018/1724
+      (Data Governance Act) (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2022/868 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 30.
+      Mai 2022 über europäische Daten-Governance und zur Änderung der Verordnung (EU)
+      2018/1724 (Daten-Governance-Rechtsakt) (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2022/868 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 30 mai 2022
+      portant sur la gouvernance européenne des données et modifiant le règlement
+      (UE) 2018/1724 (règlement sur la gouvernance des données) (Texte présentant
+      de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dp05_dsa_data/en.html
+      file_type: html
+      sha256: f67dabbce62b7f1b1dfbc03fb1ea29dad88e2370d47599a3b1802a3cd7f268d8
+      size_bytes: 377965
+      source_url: http://publications.europa.eu/resource/cellar/b3c148c3-e2d6-11ec-a534-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:01:09Z'
+    de:
+      file_path: data/raw/dp05_dsa_data/de.html
+      file_type: html
+      sha256: 4f711520f1edb619418b0c265081cefd994dec52112e4244b173c549bad04e7e
+      size_bytes: 405694
+      source_url: http://publications.europa.eu/resource/cellar/b3c148c3-e2d6-11ec-a534-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:01:10Z'
+    fr:
+      file_path: data/raw/dp05_dsa_data/fr.html
+      file_type: html
+      sha256: 7db60040191813aac3fd9daff3acbdcb798086c3044c2bae5217f3c0c6bf8259
+      size_bytes: 426770
+      source_url: http://publications.europa.eu/resource/cellar/b3c148c3-e2d6-11ec-a534-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:01:12Z'
+- doc_id: dp06_eudpr_recast
+  celex: 32023R2854
+  theme: data_protection
+  titles:
+    en: REGULATION (EU) 2023/2854 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      13 December 2023 on harmonised rules on fair access to and use of data and amending
+      Regulation (EU) 2017/2394 and Directive (EU) 2020/1828 (Data Act) (Text with
+      EEA relevance)
+    de: VERORDNUNG (EU) 2023/2854 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 13.
+      Dezember 2023 über harmonisierte Vorschriften für einen fairen Datenzugang und
+      eine faire Datennutzung sowie zur Änderung der Verordnung (EU) 2017/2394 und
+      der Richtlinie (EU) 2020/1828 (Datenverordnung) (Text von Bedeutung für den
+      EWR)
+    fr: RÈGLEMENT (UE) 2023/2854 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 13 décembre
+      2023 concernant des règles harmonisées portant sur l'équité de l’accès aux données
+      et de l’utilisation des données et modifiant le règlement (UE) 2017/2394 et
+      la directive (UE) 2020/1828 (règlement sur les données) (Texte présentant de
+      l'intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dp06_eudpr_recast/en.html
+      file_type: html
+      sha256: 1085b7fa3011970b65b1e4d56205202dceb37f72cd22336aa0c78af35ceaea66
+      size_bytes: 590794
+      source_url: http://publications.europa.eu/resource/cellar/ef51c6ab-a06c-11ee-b164-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:01:13Z'
+    de:
+      file_path: data/raw/dp06_eudpr_recast/de.html
+      file_type: html
+      sha256: 2997e96e3843b0ff1d4cbec6e33ad9d4a18ccbf54d803ca3d1a727ddb0f727d1
+      size_bytes: 636340
+      source_url: http://publications.europa.eu/resource/cellar/ef51c6ab-a06c-11ee-b164-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:01:14Z'
+    fr:
+      file_path: data/raw/dp06_eudpr_recast/fr.html
+      file_type: html
+      sha256: bd4a6bacda5fe838c483ae4d8e6c540bef9535337d9d20abda56fe56b9ee7b2c
+      size_bytes: 655167
+      source_url: http://publications.europa.eu/resource/cellar/ef51c6ab-a06c-11ee-b164-01aa75ed71a1.0010.03/DOC_1
+      fetched_at: '2026-12-22T16:01:16Z'
+- doc_id: dp07_open_data
+  celex: 32019L1024
+  theme: data_protection
+  titles:
+    en: DIRECTIVE (EU) 2019/1024 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      20 June 2019 on open data and the re-use of public sector information (recast)
+    de: RICHTLINIE (EU) 2019/1024 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 20.
+      Juni 2019 über offene Daten und die Weiterverwendung von Informationen des öffentlichen
+      Sektors (Neufassung)
+    fr: DIRECTIVE (UE) 2019/1024 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 20 juin 2019
+      concernant les données ouvertes et la réutilisation des informations du secteur
+      public (refonte)
+  languages:
+    en:
+      file_path: data/raw/dp07_open_data/en.html
+      file_type: html
+      sha256: 50b2d431c885aaeb1ece99d1ddf42163c1beb61bf3f2daa3c1f061d0565b0bd0
+      size_bytes: 255140
+      source_url: http://publications.europa.eu/resource/cellar/a6ef4c41-97eb-11e9-9369-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:01:18Z'
+    de:
+      file_path: data/raw/dp07_open_data/de.html
+      file_type: html
+      sha256: 4b06f788dddb0537085bdc6e78cce07ad47ff7388109a205c8c10e654ede0269
+      size_bytes: 273334
+      source_url: http://publications.europa.eu/resource/cellar/a6ef4c41-97eb-11e9-9369-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:01:27Z'
+    fr:
+      file_path: data/raw/dp07_open_data/fr.html
+      file_type: html
+      sha256: dd195cd0784ff7c904c28da0c0935f64bec333bf6d50597024a6fa7bd5cd45b5
+      size_bytes: 279692
+      source_url: http://publications.europa.eu/resource/cellar/a6ef4c41-97eb-11e9-9369-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:01:34Z'
+- doc_id: dp08_free_flow
+  celex: 32018R1807
+  theme: data_protection
+  titles:
+    en: REGULATION (EU) 2018/1807 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      14 November 2018 on a framework for the free flow of non-personal data in the
+      European Union (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2018/1807 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 14.
+      November 2018 über einen Rahmen für den freien Verkehr nicht-personenbezogener
+      Daten in der Europäischen Union (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2018/1807 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 14 novembre
+      2018 établissant un cadre applicable au libre flux des données à caractère non
+      personnel dans l'Union européenne (Texte présentant de l'intérêt pour l'EEE)
+  languages:
+    en:
+      file_path: data/raw/dp08_free_flow/en.html
+      file_type: html
+      sha256: 48094ac1ab9b863cd9a10aab6c9edd46fe4863ba0ec0e98747be937a234f1b42
+      size_bytes: 91937
+      source_url: http://publications.europa.eu/resource/cellar/be137a33-f2e5-11e8-9982-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:01:37Z'
+    de:
+      file_path: data/raw/dp08_free_flow/de.html
+      file_type: html
+      sha256: 53753c64cbfce413b4aa2418258e6a8a7f312e26eeee10de76c397baa84392aa
+      size_bytes: 97998
+      source_url: http://publications.europa.eu/resource/cellar/be137a33-f2e5-11e8-9982-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:01:39Z'
+    fr:
+      file_path: data/raw/dp08_free_flow/fr.html
+      file_type: html
+      sha256: ba20c62f69bb1106bfabc0e6611fe66abf9faf75e8020495201eacc98f82a7d4
+      size_bytes: 99745
+      source_url: http://publications.europa.eu/resource/cellar/be137a33-f2e5-11e8-9982-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:01:40Z'
+- doc_id: dp09_eprivacy_reg
+  celex: 32018L1972
+  theme: data_protection
+  titles:
+    en: DIRECTIVE (EU) 2018/1972 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      11 December 2018 establishing the European Electronic Communications Code (Recast)
+      (Text with EEA relevance)
+    de: RICHTLINIE (EU) 2018/1972 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 11.
+      Dezember 2018 über den europäischen Kodex für die elektronische Kommunikation
+      (Neufassung) (Text von Bedeutung für den EWR)
+    fr: DIRECTIVE (UE) 2018/1972 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 11 décembre
+      2018 établissant le code des communications électroniques européen (refonte)
+      (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dp09_eprivacy_reg/en.html
+      file_type: html
+      sha256: 87e2dae5b83700e6f40ff105b8ee5d5395cc778ad92d4a046a44cbde3d011eb3
+      size_bytes: 1556085
+      source_url: http://publications.europa.eu/resource/cellar/4bb873d0-01d2-11e9-adde-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:01:42Z'
+    de:
+      file_path: data/raw/dp09_eprivacy_reg/de.html
+      file_type: html
+      sha256: 3b658ba427b34b44692c711fb35e3acc6340d4b5b5fadc135c70364b626fd7bd
+      size_bytes: 1654029
+      source_url: http://publications.europa.eu/resource/cellar/4bb873d0-01d2-11e9-adde-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:02:28Z'
+    fr:
+      file_path: data/raw/dp09_eprivacy_reg/fr.html
+      file_type: html
+      sha256: 123321a73b31d1391bdf57a012fe0adec54db0a0cb44372cb9aa121d63565f94
+      size_bytes: 1703651
+      source_url: http://publications.europa.eu/resource/cellar/4bb873d0-01d2-11e9-adde-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:02:50Z'
+- doc_id: dp10_adequacy
+  celex: 32023D1795
+  theme: data_protection
+  titles:
+    en: COMMISSION IMPLEMENTING DECISION EU 2023/1795 of 10 July 2023 pursuant to
+      Regulation (EU) 2016/679 of the European Parliament and of the Council on the
+      adequate level of protection of personal data under the EU-US Data Privacy Framework
+      (notified under document C(2023)4745) (Text with EEA relevance)
+    de: DURCHFÜHRUNGSBESCHLUSS (EU) 2023/1795 DER KOMMISSION vom 10.7.2023 gemäß der
+      Verordnung (EU) 2016/679 des Europäischen Parlaments und des Rates über die
+      Angemessenheit des Schutzniveaus für personenbezogene Daten nach dem Datenschutzrahmen
+      EU-USA (Bekannt gegeben unter Aktenzeichen C(2023) 4745) (Text von Bedeutung
+      für den EWR)
+    fr: DÉCISION D’EXÉCUTION (UE) 2023/1795 DE LA COMMISSION du 10 juillet 2023 constatant,
+      conformément au règlement (UE) 2016/679 du Parlement européen et du Conseil,
+      le niveau de protection adéquat des données à caractère personnel assuré par
+      le cadre de protection des données UE - États-Unis [notifiée sous le numéro
+      C(2023) 4745] (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dp10_adequacy/en.html
+      file_type: html
+      sha256: 3a10c7e679fe1370b06d0812218984ed4b928dde6c7bc6247ee30aeba9963396
+      size_bytes: 1230196
+      source_url: http://publications.europa.eu/resource/cellar/abb0ba05-5750-11ee-9220-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:02:51Z'
+    de:
+      file_path: data/raw/dp10_adequacy/de.html
+      file_type: html
+      sha256: 3fa8f4489079af33ec1725d00ef1e73e34fcaf1f7ba60bf5dc1d7b8890ae8f52
+      size_bytes: 1308377
+      source_url: http://publications.europa.eu/resource/cellar/abb0ba05-5750-11ee-9220-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:02:52Z'
+    fr:
+      file_path: data/raw/dp10_adequacy/fr.html
+      file_type: html
+      sha256: 83f8482c4dc31f464ac42d68b4a451144ef493d25b953acaf6c4bdf9c170fc39
+      size_bytes: 1340544
+      source_url: http://publications.europa.eu/resource/cellar/abb0ba05-5750-11ee-9220-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:02:54Z'
+- doc_id: dp11_scc
+  celex: 32021D0914
+  theme: data_protection
+  titles:
+    en: COMMISSION IMPLEMENTING DECISION (EU) 2021/914 of 4 June 2021 on standard
+      contractual clauses for the transfer of personal data to third countries pursuant
+      to Regulation (EU) 2016/679 of the European Parliament and of the Council (Text
+      with EEA relevance)
+    de: DURCHFÜHRUNGSBESCHLUSS (EU) 2021/914 DER KOMMISSION vom 4. Juni 2021 über
+      Standardvertragsklauseln für die Übermittlung personenbezogener Daten an Drittländer
+      gemäß der Verordnung (EU) 2016/679 des Europäischen Parlaments und des Rates
+      (Text von Bedeutung für den EWR)
+    fr: DÉCISION D’EXÉCUTION (UE) 2021/914 DE LA COMMISSION du 4 juin 2021 relative
+      aux clauses contractuelles types pour le transfert de données à caractère personnel
+      vers des pays tiers en vertu du règlement (UE) 2016/679 du Parlement européen
+      et du Conseil (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dp11_scc/en.html
+      file_type: html
+      sha256: 85d76f03ea30e1cc739311df8f362b03c35cf9c3350f6d7f6e012c65c042872d
+      size_bytes: 253740
+      source_url: http://publications.europa.eu/resource/cellar/55862dbf-c72b-11eb-a925-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:02:54Z'
+    de:
+      file_path: data/raw/dp11_scc/de.html
+      file_type: html
+      sha256: af4655e47ce56cb4fb8851b273e811a3f6ebbbf22d5ee6d76efc967c40c83400
+      size_bytes: 272504
+      source_url: http://publications.europa.eu/resource/cellar/55862dbf-c72b-11eb-a925-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:02:56Z'
+    fr:
+      file_path: data/raw/dp11_scc/fr.html
+      file_type: html
+      sha256: 1ad6d1926afb1c15dd8d89483d13ed1efef2181cd0ea2b697934d788a5b78b9a
+      size_bytes: 279006
+      source_url: http://publications.europa.eu/resource/cellar/55862dbf-c72b-11eb-a925-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:02:57Z'
+- doc_id: dp12_data_gov
+  celex: 32025R0327
+  theme: data_protection
+  titles:
+    en: REGULATION (EU) 2025/327 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      11 February 2025 on the European Health Data Space and amending Directive 2011/24/EU
+      and Regulation (EU) 2024/2847 (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2025/327 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 11.
+      Februar 2025 über den europäischen Gesundheitsdatenraum sowie zur Änderung der
+      Richtlinie 2011/24/EU und der Verordnung (EU) 2024/2847 (Text von Bedeutung
+      für den EWR)
+    fr: RÈGLEMENT (UE) 2025/327 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 11 février
+      2025 relatif à l’espace européen des données de santé et modifiant la directive
+      2011/24/UE et le règlement (UE) 2024/2847 (Texte présentant de l’intérêt pour
+      l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dp12_data_gov/en.html
+      file_type: html
+      sha256: bf331ac48264118fb0461f793123a2726da88195a11d4bccb2075fd6326909da
+      size_bytes: 884421
+      source_url: http://publications.europa.eu/resource/cellar/531b8c37-f962-11ef-b7db-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:02:57Z'
+    de:
+      file_path: data/raw/dp12_data_gov/de.html
+      file_type: html
+      sha256: f016f28a6ae5cb95e1d9722787102f2033b3b7d24d8cc17598ca0f96656c52b3
+      size_bytes: 950057
+      source_url: http://publications.europa.eu/resource/cellar/531b8c37-f962-11ef-b7db-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:02:59Z'
+    fr:
+      file_path: data/raw/dp12_data_gov/fr.html
+      file_type: html
+      sha256: aeb85de11998a491030cc28efbc1904b0798e007da26e4de0fb3798dc61a2ac1
+      size_bytes: 993876
+      source_url: http://publications.europa.eu/resource/cellar/531b8c37-f962-11ef-b7db-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:03:01Z'
+- doc_id: ai01_ai_act
+  celex: 32024R1689
+  theme: ai
+  titles:
+    en: REGULATION (EU) 2024/1689 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      13 June 2024 laying down harmonised rules on artificial intelligence and amending
+      Regulations (EC) No 300/2008, (EU) No 167/2013, (EU) No 168/2013, (EU) 2018/858,
+      (EU) 2018/1139 and (EU) 2019/2144 and Directives 2014/90/EU, (EU) 2016/797 and
+      (EU) 2020/1828 (Artificial Intelligence Act) (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2024/1689 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 13.
+      Juni 2024 zur Festlegung harmonisierter Vorschriften für künstliche Intelligenz
+      und zur Änderung der Verordnungen (EG) Nr. 300/2008, (EU) Nr. 167/2013, (EU)
+      Nr. 168/2013, (EU) 2018/858, (EU) 2018/1139 und (EU) 2019/2144 sowie der Richtlinien
+      2014/90/EU, (EU) 2016/797 und (EU) 2020/1828 (Verordnung über künstliche Intelligenz)
+      (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2024/1689 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 13 juin 2024
+      établissant des règles harmonisées concernant l’intelligence artificielle et
+      modifiant les règlements (CE) n o 300/2008, (UE) n o 167/2013, (UE) n o 168/2013,
+      (UE) 2018/858, (UE) 2018/1139 et (UE) 2019/2144 et les directives 2014/90/UE,
+      (UE) 2016/797 et (UE) 2020/1828 (règlement sur l’intelligence artificielle)
+      (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/ai01_ai_act/en.html
+      file_type: html
+      sha256: 8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a
+      size_bytes: 1262391
+      source_url: http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:03:01Z'
+    de:
+      file_path: data/raw/ai01_ai_act/de.html
+      file_type: html
+      sha256: 126daa7d62d9b0e9f4700d9ba5504b4a59ca9205b8764a1a27e40817d3144b3b
+      size_bytes: 1338179
+      source_url: http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:03:05Z'
+    fr:
+      file_path: data/raw/ai01_ai_act/fr.html
+      file_type: html
+      sha256: d8b1a7775f597dc8d49a2bdc91af0dca3bc12ac558b97504685f9534660bb44e
+      size_bytes: 1383324
+      source_url: http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:03:09Z'
+- doc_id: ai02_ai_liability
+  celex: 52022PC0496
+  theme: ai
+  titles:
+    en: IMMC.COM%282022%29496%20final.ENG.xhtml.1_EN_ACT_part1_v10.docx
+    de: IMMC.COM%282022%29496%20final.DEU.xhtml.1_DE_ACT_part1_v2.docx
+    fr: IMMC.COM%282022%29496%20final.FRA.xhtml.1_FR_ACT_part1_v2.docx
+  languages:
+    en:
+      file_path: data/raw/ai02_ai_liability/en.html
+      file_type: html
+      sha256: 937a53667d9333b2055acb9dbea968eb011a4f6cd78c4af5298a98d106a049c8
+      size_bytes: 163689
+      source_url: http://publications.europa.eu/resource/cellar/16b4afba-3ff9-11ed-92ed-01aa75ed71a1.0002.03/DOC_1
+      fetched_at: '2026-12-22T16:03:10Z'
+    de:
+      file_path: data/raw/ai02_ai_liability/de.html
+      file_type: html
+      sha256: 32741103c63454421710aa59100fde4b19d7aee4aef8d3a90f9798b9c5572846
+      size_bytes: 166780
+      source_url: http://publications.europa.eu/resource/cellar/16b4afba-3ff9-11ed-92ed-01aa75ed71a1.0001.03/DOC_1
+      fetched_at: '2026-12-22T16:03:11Z'
+    fr:
+      file_path: data/raw/ai02_ai_liability/fr.html
+      file_type: html
+      sha256: 22bed0b5505fe69af6bf22b881c6102ae18a9c32c03957053da5704e7e84a1a7
+      size_bytes: 174401
+      source_url: http://publications.europa.eu/resource/cellar/16b4afba-3ff9-11ed-92ed-01aa75ed71a1.0003.03/DOC_1
+      fetched_at: '2026-12-22T16:03:12Z'
+- doc_id: ai03_ai_act_final
+  celex: 32024L2853
+  theme: ai
+  titles:
+    en: DIRECTIVE (EU) 2024/2853 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      23 October 2024 on liability for defective products and repealing Council Directive
+      85/374/EEC (Text with EEA relevance)
+    de: RICHTLINIE (EU) 2024/2853 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 23.
+      Oktober 2024 über die Haftung für fehlerhafte Produkte und zur Aufhebung der
+      Richtlinie 85/374/EWG des Rates (Text von Bedeutung für den EWR)
+    fr: DIRECTIVE (UE) 2024/2853 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 23 octobre
+      2024 relative à la responsabilité du fait des produits défectueux et abrogeant
+      la directive 85/374/CEE du Conseil (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/ai03_ai_act_final/en.html
+      file_type: html
+      sha256: 5f20d9d33eb307683419f481f0e661e1be9d2daf186780a65c20d7690bf940b5
+      size_bytes: 223057
+      source_url: http://publications.europa.eu/resource/cellar/10bdc8d8-a54e-11ef-85f0-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:03:13Z'
+    de:
+      file_path: data/raw/ai03_ai_act_final/de.html
+      file_type: html
+      sha256: 97711734dd242d2a36f8cd6f30c2bfefca92f742c367142456b6c3b5fdbd59cb
+      size_bytes: 235150
+      source_url: http://publications.europa.eu/resource/cellar/10bdc8d8-a54e-11ef-85f0-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:03:14Z'
+    fr:
+      file_path: data/raw/ai03_ai_act_final/fr.html
+      file_type: html
+      sha256: a5b115d342c25889e2e3d2696a25cef7c97c202c864bc67bdd598dab8b445f9e
+      size_bytes: 239320
+      source_url: http://publications.europa.eu/resource/cellar/10bdc8d8-a54e-11ef-85f0-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:03:17Z'
+- doc_id: ai04_white_paper_ai
+  celex: 52020DC0065
+  theme: ai
+  titles:
+    en: IMMC.COM%282020%2965%20final.ENG.xhtml.1_EN_ACT_part1_v12.docx
+    de: IMMC.COM%282020%2965%20final.DEU.xhtml.1_DE_ACT_part1_v3.docx
+    fr: IMMC.COM%282020%2965%20final.FRA.xhtml.1_FR_ACT_part1_v3.docx
+  languages:
+    en:
+      file_path: data/raw/ai04_white_paper_ai/en.html
+      file_type: html
+      sha256: f66c9d4ad1a6637b2f964fb25961eefa9bdcc3ba9b7e276220ab06ed1a500258
+      size_bytes: 171403
+      source_url: http://publications.europa.eu/resource/cellar/ac957f13-53c6-11ea-aece-01aa75ed71a1.0003.03/DOC_1
+      fetched_at: '2026-12-22T16:03:18Z'
+    de:
+      file_path: data/raw/ai04_white_paper_ai/de.html
+      file_type: html
+      sha256: 767367c4e50a5db12dee43a7c316b241cc4609ddc0c190ca21eedf019951f698
+      size_bytes: 168878
+      source_url: http://publications.europa.eu/resource/cellar/ac957f13-53c6-11ea-aece-01aa75ed71a1.0001.03/DOC_1
+      fetched_at: '2026-12-22T16:03:20Z'
+    fr:
+      file_path: data/raw/ai04_white_paper_ai/fr.html
+      file_type: html
+      sha256: cdc82078a5c880e6db52a8b3b4be538df14542ba4299d25b44c75d11c432b0a0
+      size_bytes: 171652
+      source_url: http://publications.europa.eu/resource/cellar/ac957f13-53c6-11ea-aece-01aa75ed71a1.0002.03/DOC_1
+      fetched_at: '2026-12-22T16:03:21Z'
+- doc_id: ai05_ai_for_europe
+  celex: 52018DC0237
+  theme: ai
+  titles:
+    en: COM_2018_0237_FIN.ENG.xhtml.1_EN_ACT_part1_v8.docx
+    de: COM_2018_0237_FIN.DEU.xhtml.1_DE_ACT_part1_v3.docx
+    fr: COM_2018_0237_FIN.FRA.xhtml.1_FR_ACT_part1_v3.docx
+  languages:
+    en:
+      file_path: data/raw/ai05_ai_for_europe/en.html
+      file_type: html
+      sha256: 1b55c860797371fc2c14d0149934f0cf469193d7b29bb62f79df821f2d36cc71
+      size_bytes: 122842
+      source_url: http://publications.europa.eu/resource/cellar/a3b87099-4968-11e8-be1d-01aa75ed71a1.0001.03/DOC_1
+      fetched_at: '2026-12-22T16:03:23Z'
+    de:
+      file_path: data/raw/ai05_ai_for_europe/de.html
+      file_type: html
+      sha256: f3d859bf0e85c376bb78b09bc4c663eaf148a1fbac31c204dfc3150fddcebbba
+      size_bytes: 134609
+      source_url: http://publications.europa.eu/resource/cellar/a3b87099-4968-11e8-be1d-01aa75ed71a1.0002.03/DOC_1
+      fetched_at: '2026-12-22T16:03:25Z'
+    fr:
+      file_path: data/raw/ai05_ai_for_europe/fr.html
+      file_type: html
+      sha256: c37902b936752074c64fbc1dc4f0b1a73cb5619b6bad8a114707a368db580c6e
+      size_bytes: 141058
+      source_url: http://publications.europa.eu/resource/cellar/a3b87099-4968-11e8-be1d-01aa75ed71a1.0003.03/DOC_1
+      fetched_at: '2026-12-22T16:03:27Z'
+- doc_id: ai06_data_strategy
+  celex: 52020DC0066
+  theme: ai
+  titles:
+    en: IMMC.COM%282020%2966%20final.ENG.xhtml.2_EN_ACT_part1_v11.docx
+    de: IMMC.COM%282020%2966%20final.DEU.xhtml.2_DE_ACT_part1_v2.docx
+    fr: IMMC.COM%282020%2966%20final.FRA.xhtml.2_FR_ACT_part1_v2.docx
+  languages:
+    en:
+      file_path: data/raw/ai06_data_strategy/en.html
+      file_type: html
+      sha256: 0c70b871babdcafb7ba58467035f0df30fe4bddb15f2d8c616a63e913de5997d
+      size_bytes: 163579
+      source_url: http://publications.europa.eu/resource/cellar/ac9cd214-53c6-11ea-aece-01aa75ed71a1.0003.03/DOC_1
+      fetched_at: '2026-12-22T16:03:30Z'
+    de:
+      file_path: data/raw/ai06_data_strategy/de.html
+      file_type: html
+      sha256: d23956ba2022e4921a74538a057548c40131caf790715e5ea778db3116333055
+      size_bytes: 184620
+      source_url: http://publications.europa.eu/resource/cellar/ac9cd214-53c6-11ea-aece-01aa75ed71a1.0001.03/DOC_1
+      fetched_at: '2026-12-22T16:03:33Z'
+    fr:
+      file_path: data/raw/ai06_data_strategy/fr.html
+      file_type: html
+      sha256: 7b1b9618cf1baffbe17afd235c669a5d2caa44786239d805f70961ab7156caa6
+      size_bytes: 194188
+      source_url: http://publications.europa.eu/resource/cellar/ac9cd214-53c6-11ea-aece-01aa75ed71a1.0002.03/DOC_1
+      fetched_at: '2026-12-22T16:03:36Z'
+- doc_id: ai07_hpc
+  celex: 32021R0694
+  theme: ai
+  titles:
+    en: REGULATION (EU) 2021/694 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      29 April 2021 establishing the Digital Europe Programme and repealing Decision
+      (EU) 2015/2240 (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2021/694 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 29.
+      April 2021 zur Aufstellung des Programms „Digitales Europa“ und zur Aufhebung
+      des Beschlusses (EU) 2015/2240 (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2021/694 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 29 avril 2021
+      établissant le programme pour une Europe numérique et abrogeant la décision
+      (UE) 2015/2240 (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/ai07_hpc/en.html
+      file_type: html
+      sha256: 2861d49013ba06995357fd8fede33c892cf5d6f7ae859b8c7318633825c45453
+      size_bytes: 308606
+      source_url: http://publications.europa.eu/resource/cellar/d6a2aff1-b1f2-11eb-8aca-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:03:38Z'
+    de:
+      file_path: data/raw/ai07_hpc/de.html
+      file_type: html
+      sha256: 4ba3e0a970e1454e3c90fec416bdfdc0cdf59729cc2487d21cde516c13b2b2d4
+      size_bytes: 327805
+      source_url: http://publications.europa.eu/resource/cellar/d6a2aff1-b1f2-11eb-8aca-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:03:42Z'
+    fr:
+      file_path: data/raw/ai07_hpc/fr.html
+      file_type: html
+      sha256: 683c1fba8506d0cbe4aa763889165230ea3a671380891c1f859ff63fe4a2ca79
+      size_bytes: 336085
+      source_url: http://publications.europa.eu/resource/cellar/d6a2aff1-b1f2-11eb-8aca-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:03:46Z'
+- doc_id: ai08_chips_act
+  celex: 32024R2847
+  theme: ai
+  titles:
+    en: REGULATION (EU) 2024/2847 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      23 October 2024 on horizontal cybersecurity requirements for products with digital
+      elements and amending Regulations (EU) No 168/2013 and (EU) No 2019/1020 and
+      Directive (EU) 2020/1828 (Cyber Resilience Act) (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2024/2847 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 23.
+      Oktober 2024 über horizontale Cybersicherheitsanforderungen für Produkte mit
+      digitalen Elementen und zur Änderung der Verordnungen (EU) Nr. 168/2013 und
+      (EU) 2019/1020 und der Richtlinie (EU) 2020/1828 (Cyberresilienz-Verordnung)
+      (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2024/2847 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 23 octobre
+      2024 concernant des exigences de cybersécurité horizontales pour les produits
+      comportant des éléments numériques et modifiant les règlements (UE) n o 168/2013
+      et (UE) 2019/1020 et la directive (UE) 2020/1828 (règlement sur la cyberrésilience)
+      (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/ai08_chips_act/en.html
+      file_type: html
+      sha256: fe0cca4a0caec50e7cf5a91432b94a19b211f86be8584fdba56372bdcea571ed
+      size_bytes: 710696
+      source_url: http://publications.europa.eu/resource/cellar/21b7d4eb-a6e2-11ef-85f0-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:03:47Z'
+    de:
+      file_path: data/raw/ai08_chips_act/de.html
+      file_type: html
+      sha256: fc6657b1db56de3dd9c839686a4d3bf456836e996758f95cf3e9db36ec60566e
+      size_bytes: 750814
+      source_url: http://publications.europa.eu/resource/cellar/21b7d4eb-a6e2-11ef-85f0-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:03:54Z'
+    fr:
+      file_path: data/raw/ai08_chips_act/fr.html
+      file_type: html
+      sha256: 77aafd619c325f18bc5d12c280bd3c293922c1a7889a889efaf5b57b414e9ae7
+      size_bytes: 776382
+      source_url: http://publications.europa.eu/resource/cellar/21b7d4eb-a6e2-11ef-85f0-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:03:58Z'
+- doc_id: ai09_cyber_resilience
+  celex: 32022L2555
+  theme: ai
+  titles:
+    en: DIRECTIVE (EU) 2022/2555 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      14 December 2022 on measures for a high common level of cybersecurity across
+      the Union, amending Regulation (EU) No 910/2014 and Directive (EU) 2018/1972,
+      and repealing Directive (EU) 2016/1148 (NIS 2 Directive) (Text with EEA relevance)
+    de: RICHTLINIE (EU) 2022/2555 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 14.
+      Dezember 2022 über Maßnahmen für ein hohes gemeinsames Cybersicherheitsniveau
+      in der Union, zur Änderung der Verordnung (EU) Nr. 910/2014 und der Richtlinie
+      (EU) 2018/1972 sowie zur Aufhebung der Richtlinie (EU) 2016/1148 (NIS-2-Richtlinie)
+      (Text von Bedeutung für den EWR)
+    fr: DIRECTIVE (UE) 2022/2555 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 14 décembre
+      2022 concernant des mesures destinées à assurer un niveau élevé commun de cybersécurité
+      dans l’ensemble de l’Union, modifiant le règlement (UE) n o 910/2014 et la directive
+      (UE) 2018/1972, et abrogeant la directive (UE) 2016/1148 (directive SRI 2) (Texte
+      présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/ai09_cyber_resilience/en.html
+      file_type: html
+      sha256: 6ee66d5c419d9a056fb98d94083cacf9b818803bd6b416435718e0d4919cb589
+      size_bytes: 702913
+      source_url: http://publications.europa.eu/resource/cellar/9b84d482-85bd-11ed-9887-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:04:00Z'
+    de:
+      file_path: data/raw/ai09_cyber_resilience/de.html
+      file_type: html
+      sha256: 48011abb43c5cc0b0aed6f7eea929a39e1f9c74134482072a5aacf28ff0ebd37
+      size_bytes: 742061
+      source_url: http://publications.europa.eu/resource/cellar/9b84d482-85bd-11ed-9887-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:04:20Z'
+    fr:
+      file_path: data/raw/ai09_cyber_resilience/fr.html
+      file_type: html
+      sha256: 285a80894358ab8c50be855e8457faf7d16b40101e4ad316254a4e662af5eea8
+      size_bytes: 758599
+      source_url: http://publications.europa.eu/resource/cellar/9b84d482-85bd-11ed-9887-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:04:40Z'
+- doc_id: ai10_enisa
+  celex: 32019R0881
+  theme: ai
+  titles:
+    en: REGULATION (EU) 2019/881 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      17 April 2019 on ENISA (the European Union Agency for Cybersecurity) and on
+      information and communications technology cybersecurity certification and repealing
+      Regulation (EU) No 526/2013 (Cybersecurity Act) (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2019/881 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 17.
+      April 2019 über die ENISA (Agentur der Europäischen Union für Cybersicherheit)
+      und über die Zertifizierung der Cybersicherheit von Informations- und Kommunikationstechnik
+      und zur Aufhebung der Verordnung (EU) Nr. 526/2013 (Rechtsakt zur Cybersicherheit)
+      (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2019/881 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 17 avril 2019
+      relatif à l’ENISA (Agence de l’Union européenne pour la cybersécurité) et à
+      la certification de cybersécurité des technologies de l’information et des communications,
+      et abrogeant le règlement (UE) n o 526/2013 (règlement sur la cybersécurité)
+      (Texte présentant de l'intérêt pour l'EEE)
+  languages:
+    en:
+      file_path: data/raw/ai10_enisa/en.html
+      file_type: html
+      sha256: a5ce4aa2cb592c96e1bf12185606364308bfb499b95c2e8b72c3bd731d2ca9e2
+      size_bytes: 503442
+      source_url: http://publications.europa.eu/resource/cellar/35e93bb4-8905-11e9-9369-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:04:41Z'
+    de:
+      file_path: data/raw/ai10_enisa/de.html
+      file_type: html
+      sha256: 8a5b996f8f96f6f7a9ac8ac0ad572c81eb0fa411008f376ffd03ffc7087daf82
+      size_bytes: 535188
+      source_url: http://publications.europa.eu/resource/cellar/35e93bb4-8905-11e9-9369-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:04:45Z'
+    fr:
+      file_path: data/raw/ai10_enisa/fr.html
+      file_type: html
+      sha256: ee8c5f78fad5cc0feefa8931221a3aa97d935ddec97da3207b0a1f7cfe14fed5
+      size_bytes: 545045
+      source_url: http://publications.europa.eu/resource/cellar/35e93bb4-8905-11e9-9369-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:04:48Z'
+- doc_id: ai11_dora
+  celex: 32022R2554
+  theme: ai
+  titles:
+    en: REGULATION (EU) 2022/2554 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      14 December 2022 on digital operational resilience for the financial sector
+      and amending Regulations (EC) No 1060/2009, (EU) No 648/2012, (EU) No 600/2014,
+      (EU) No 909/2014 and (EU) 2016/1011 (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2022/2554 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 14.
+      Dezember 2022 über die digitale operationale Resilienz im Finanzsektor und zur
+      Änderung der Verordnungen (EG) Nr. 1060/2009, (EU) Nr. 648/2012, (EU) Nr. 600/2014,
+      (EU) Nr. 909/2014 und (EU) 2016/1011 (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2022/2554 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 14 décembre
+      2022 sur la résilience opérationnelle numérique du secteur financier et modifiant
+      les règlements (CE) n o 1060/2009, (UE) n o 648/2012, (UE) n o 600/2014, (UE)
+      n o 909/2014 et (UE) 2016/1011 (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/ai11_dora/en.html
+      file_type: html
+      sha256: cf50d8f023d23b2a56f535aaee0760eba7f1925ef08a9858c5c31d43d414f46b
+      size_bytes: 746866
+      source_url: http://publications.europa.eu/resource/cellar/0caf473a-85bd-11ed-9887-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:04:49Z'
+    de:
+      file_path: data/raw/ai11_dora/de.html
+      file_type: html
+      sha256: 1b935144ff7f773068daa470aeba4036873cf555c883ab389ab3cf45e1a93717
+      size_bytes: 783994
+      source_url: http://publications.europa.eu/resource/cellar/0caf473a-85bd-11ed-9887-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:04:49Z'
+    fr:
+      file_path: data/raw/ai11_dora/fr.html
+      file_type: html
+      sha256: b1ae836d79ba2831d3be11834b359eb5a0cf099cc3e478d1b2ef3198061e7c57
+      size_bytes: 807510
+      source_url: http://publications.europa.eu/resource/cellar/0caf473a-85bd-11ed-9887-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:04:52Z'
+- doc_id: ai12_boosting_ai
+  celex: 52024DC0028
+  theme: ai
+  titles:
+    en: IMMC.COM%282024%2928%20final.ENG.xhtml.1_EN_ACT_part1_v8.docx
+    de: IMMC.COM%282024%2928%20final.DEU.xhtml.1_DE_ACT_part1_v3.docx
+    fr: IMMC.COM%282024%2928%20final.FRA.xhtml.1_FR_ACT_part1_v3.docx
+  languages:
+    en:
+      file_path: data/raw/ai12_boosting_ai/en.html
+      file_type: html
+      sha256: cfbfbf50134861f0317b7d2a651d0e16ed28f774c3c73acce64ecd3909e3b09b
+      size_bytes: 146687
+      source_url: http://publications.europa.eu/resource/cellar/0f4615e0-bb90-11ee-b164-01aa75ed71a1.0001.03/DOC_1
+      fetched_at: '2026-12-22T16:04:53Z'
+    de:
+      file_path: data/raw/ai12_boosting_ai/de.html
+      file_type: html
+      sha256: d64b34cbedba44885ae2f60c3e770522a073a56c62ff3762641108d7b3d6e159
+      size_bytes: 148902
+      source_url: http://publications.europa.eu/resource/cellar/0f4615e0-bb90-11ee-b164-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:04:55Z'
+    fr:
+      file_path: data/raw/ai12_boosting_ai/fr.html
+      file_type: html
+      sha256: e8c14d0b048329871b876bec216a4a751c7be6fb0cb45ff2b527119a72a7e28d
+      size_bytes: 153761
+      source_url: http://publications.europa.eu/resource/cellar/0f4615e0-bb90-11ee-b164-01aa75ed71a1.0003.03/DOC_1
+      fetched_at: '2026-12-22T16:04:57Z'
+- doc_id: dm01_dma
+  celex: 32022R1925
+  theme: digital_markets
+  titles:
+    en: REGULATION (EU) 2022/1925 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      14 September 2022 on contestable and fair markets in the digital sector and
+      amending Directives (EU) 2019/1937 and (EU) 2020/1828 (Digital Markets Act)
+      (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2022/1925 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 14.
+      September 2022 über bestreitbare und faire Märkte im digitalen Sektor und zur
+      Änderung der Richtlinien (EU) 2019/1937 und (EU) 2020/1828 (Gesetz über digitale
+      Märkte) (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2022/1925 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 14 septembre
+      2022 relatif aux marchés contestables et équitables dans le secteur numérique
+      et modifiant les directives (UE) 2019/1937 et (UE) 2020/1828 (règlement sur
+      les marchés numériques) (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dm01_dma/en.html
+      file_type: html
+      sha256: d6af21a4f11c2b001b0486391fbd0813deba32305fb0d3865fbceccd45b827eb
+      size_bytes: 518017
+      source_url: http://publications.europa.eu/resource/cellar/b4326c28-49cd-11ed-92ed-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:04:57Z'
+    de:
+      file_path: data/raw/dm01_dma/de.html
+      file_type: html
+      sha256: 1abc8aebdf65f598acf294d4decdf83a241f3968b9a9920fe5d5cdf0098c732c
+      size_bytes: 553138
+      source_url: http://publications.europa.eu/resource/cellar/b4326c28-49cd-11ed-92ed-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:05:01Z'
+    fr:
+      file_path: data/raw/dm01_dma/fr.html
+      file_type: html
+      sha256: 09a13a47d435808529c84c8c22b0032d120da3e2778fe953bf437852ffa39a5d
+      size_bytes: 575039
+      source_url: http://publications.europa.eu/resource/cellar/b4326c28-49cd-11ed-92ed-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:05:04Z'
+- doc_id: dm02_dsa
+  celex: 32022R2065
+  theme: digital_markets
+  titles:
+    en: REGULATION (EU) 2022/2065 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      19 October 2022 on a Single Market For Digital Services and amending Directive
+      2000/31/EC (Digital Services Act) (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2022/2065 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 19.
+      Oktober 2022 über einen Binnenmarkt für digitale Dienste und zur Änderung der
+      Richtlinie 2000/31/EG (Gesetz über digitale Dienste) (Text von Bedeutung für
+      den EWR)
+    fr: RÈGLEMENT (UE) 2022/2065 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 19 octobre
+      2022 relatif à un marché unique des services numériques et modifiant la directive
+      2000/31/CE (règlement sur les services numériques) (Texte présentant de l’intérêt
+      pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dm02_dsa/en.html
+      file_type: html
+      sha256: 11b119a7d45f3a10cd41714061f9d907839ef5d1634e41774490f00b95856bbf
+      size_bytes: 838166
+      source_url: http://publications.europa.eu/resource/cellar/3ff67256-55c4-11ed-92ed-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:05:05Z'
+    de:
+      file_path: data/raw/dm02_dsa/de.html
+      file_type: html
+      sha256: 6df8ce92d6f6ce95ad7f8fa6705644d02c53336866dea61501369cb53f156bc4
+      size_bytes: 884361
+      source_url: http://publications.europa.eu/resource/cellar/3ff67256-55c4-11ed-92ed-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:05:06Z'
+    fr:
+      file_path: data/raw/dm02_dsa/fr.html
+      file_type: html
+      sha256: aa15213e301e9a864129b3af8017eea462395710c93852c4e9609155403d446f
+      size_bytes: 913230
+      source_url: http://publications.europa.eu/resource/cellar/3ff67256-55c4-11ed-92ed-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:05:11Z'
+- doc_id: dm03_p2b
+  celex: 32019R1150
+  theme: digital_markets
+  titles:
+    en: REGULATION (EU) 2019/1150 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      20 June 2019 on promoting fairness and transparency for business users of online
+      intermediation services (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2019/1150 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 20.
+      Juni 2019 zur Förderung von Fairness und Transparenz für gewerbliche Nutzer
+      von Online-Vermittlungsdiensten (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2019/1150 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 20 juin 2019
+      promouvant l’équité et la transparence pour les entreprises utilisatrices de
+      services d’intermédiation en ligne (Texte présentant de l'intérêt pour l'EEE)
+  languages:
+    en:
+      file_path: data/raw/dm03_p2b/en.html
+      file_type: html
+      sha256: 412b3d1ae6070fe3ad574c8895400bd2723608dd55789739dcbd2ab77430cfbe
+      size_bytes: 190336
+      source_url: http://publications.europa.eu/resource/cellar/6c6c2c06-a3b4-11e9-9d01-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:05:12Z'
+    de:
+      file_path: data/raw/dm03_p2b/de.html
+      file_type: html
+      sha256: b67501b7470448710208fc4e26e687471f7b1fe9ddf7babf12b6382392b892da
+      size_bytes: 203635
+      source_url: http://publications.europa.eu/resource/cellar/6c6c2c06-a3b4-11e9-9d01-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:05:15Z'
+    fr:
+      file_path: data/raw/dm03_p2b/fr.html
+      file_type: html
+      sha256: e74badb2114c988d105aa3a19043a99791f8727d4ea7b3d53f01882ba394aef9
+      size_bytes: 211333
+      source_url: http://publications.europa.eu/resource/cellar/6c6c2c06-a3b4-11e9-9d01-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:05:17Z'
+- doc_id: dm04_geo_blocking
+  celex: 32018R0302
+  theme: digital_markets
+  titles:
+    en: REGULATION (EU) 2018/302 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      28 February 2018 on addressing unjustified geo-blocking and other forms of discrimination
+      based on customers' nationality, place of residence or place of establishment
+      within the internal market and amending Regulations (EC) No 2006/2004 and (EU)
+      2017/2394 and Directive 2009/22/EC (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2018/302 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 28.
+      Februar 2018 über Maßnahmen gegen ungerechtfertigtes Geoblocking und andere
+      Formen der Diskriminierung aufgrund der Staatsangehörigkeit, des Wohnsitzes
+      oder des Ortes der Niederlassung des Kunden innerhalb des Binnenmarkts und zur
+      Änderung der Verordnungen (EG) Nr. 2006/2004 und (EU) 2017/2394 sowie der Richtlinie
+      2009/22/EG (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2018/302 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 28 février
+      2018 visant à contrer le blocage géographique injustifié et d'autres formes
+      de discrimination fondée sur la nationalité, le lieu de résidence ou le lieu
+      d'établissement des clients dans le marché intérieur, et modifiant les règlements
+      (CE) n o 2006/2004 et (UE) 2017/2394 et la directive 2009/22/CE (Texte présentant
+      de l'intérêt pour l'EEE)
+  languages:
+    en:
+      file_path: data/raw/dm04_geo_blocking/en.html
+      file_type: html
+      sha256: 0ec80603166aa96260f28889ff115093e4da0f643fb948f7e871ca7cc6eae62b
+      size_bytes: 123529
+      source_url: http://publications.europa.eu/resource/cellar/058372dc-1def-11e8-ac73-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:05:18Z'
+    de:
+      file_path: data/raw/dm04_geo_blocking/de.html
+      file_type: html
+      sha256: f6b953076435f1a24845fd25e3975f341f7f5280384f38127fbd44785f05f6f5
+      size_bytes: 132968
+      source_url: http://publications.europa.eu/resource/cellar/058372dc-1def-11e8-ac73-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:05:20Z'
+    fr:
+      file_path: data/raw/dm04_geo_blocking/fr.html
+      file_type: html
+      sha256: 4807ce21813d4d560642e93a3a70687dba653adad9f48fa9730ac979f7953cd7
+      size_bytes: 126647
+      source_url: http://publications.europa.eu/resource/cellar/058372dc-1def-11e8-ac73-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:05:22Z'
+- doc_id: dm05_ecommerce
+  celex: 32000L0031
+  theme: digital_markets
+  titles:
+    en: ''
+    de: ''
+    fr: ''
+  languages:
+    en:
+      file_path: data/raw/dm05_ecommerce/en.pdf
+      file_type: pdf
+      sha256: 97b907ae1132986192007797f6c0c0acfca2be00bfeef0ef123bf546581f3f22
+      size_bytes: 107606
+      source_url: http://publications.europa.eu/resource/cellar/b244164f-dd29-48e9-9063-a86ef4ea7ad9.0005.02/DOC_1
+      fetched_at: '2026-12-22T16:05:30Z'
+    de:
+      file_path: data/raw/dm05_ecommerce/de.pdf
+      file_type: pdf
+      sha256: 5a74bcdcc89bd7ccca6a87972f29cdf2ff82beffdedec4e042f8eef7bff50209
+      size_bytes: 115144
+      source_url: http://publications.europa.eu/resource/cellar/b244164f-dd29-48e9-9063-a86ef4ea7ad9.0003.02/DOC_1
+      fetched_at: '2026-12-22T16:05:50Z'
+    fr:
+      file_path: data/raw/dm05_ecommerce/fr.pdf
+      file_type: pdf
+      sha256: f832836d972ce030217355ba4edd1f1e9b2a43a78899ec0b4e2c1324303ea9d7
+      size_bytes: 117815
+      source_url: http://publications.europa.eu/resource/cellar/b244164f-dd29-48e9-9063-a86ef4ea7ad9.0006.02/DOC_1
+      fetched_at: '2026-12-22T16:06:10Z'
+- doc_id: dm06_copyright
+  celex: 32019L0790
+  theme: digital_markets
+  titles:
+    en: DIRECTIVE (EU) 2019/790 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 17
+      April 2019 on copyright and related rights in the Digital Single Market and
+      amending Directives 96/9/EC and 2001/29/EC (Text with EEA relevance)
+    de: RICHTLINIE (EU) 2019/790 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 17.
+      April 2019 über das Urheberrecht und die verwandten Schutzrechte im digitalen
+      Binnenmarkt und zur Änderung der Richtlinien 96/9/EG und 2001/29/EG (Text von
+      Bedeutung für den EWR)
+    fr: DIRECTIVE (UE) 2019/790 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 17 avril 2019
+      sur le droit d'auteur et les droits voisins dans le marché unique numérique
+      et modifiant les directives 96/9/CE et 2001/29/CE (Texte présentant de l'intérêt
+      pour l'EEE)
+  languages:
+    en:
+      file_path: data/raw/dm06_copyright/en.html
+      file_type: html
+      sha256: fb2e98e5b0028eda05de854dfc82f4c0eccbad7d02a82f82885091121fedf860
+      size_bytes: 273811
+      source_url: http://publications.europa.eu/resource/cellar/214471fe-786e-11e9-9f05-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:06:11Z'
+    de:
+      file_path: data/raw/dm06_copyright/de.html
+      file_type: html
+      sha256: ada79b9c27801e9f27c9065fbec565914863d12c1770ed7a15f7f85c2c256975
+      size_bytes: 297970
+      source_url: http://publications.europa.eu/resource/cellar/214471fe-786e-11e9-9f05-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:06:16Z'
+    fr:
+      file_path: data/raw/dm06_copyright/fr.html
+      file_type: html
+      sha256: c4db4d7b2421159a18cb927a7a9ba8a0a00954da2a27ac6837f8f319f9452878
+      size_bytes: 305941
+      source_url: http://publications.europa.eu/resource/cellar/214471fe-786e-11e9-9f05-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:06:21Z'
+- doc_id: dm07_avms
+  celex: 32018L1808
+  theme: digital_markets
+  titles:
+    en: DIRECTIVE (EU) 2018/1808 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      14 November 2018 amending Directive 2010/13/EU on the coordination of certain
+      provisions laid down by law, regulation or administrative action in Member States
+      concerning the provision of audiovisual media services (Audiovisual Media Services
+      Directive) in view of changing market realities
+    de: RICHTLINIE (EU) 2018/1808 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 14.
+      November 2018 zur Änderung der Richtlinie 2010/13/EU zur Koordinierung bestimmter
+      Rechts- und Verwaltungsvorschriften der Mitgliedstaaten über die Bereitstellung
+      audiovisueller Mediendienste (Richtlinie über audiovisuelle Mediendienste) im
+      Hinblick auf sich verändernde Marktgegebenheiten
+    fr: DIRECTIVE (UE) 2018/1808 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 14 novembre
+      2018 modifiant la directive 2010/13/UE visant à la coordination de certaines
+      dispositions législatives, réglementaires et administratives des États membres
+      relatives à la fourniture de services de médias audiovisuels (directive «Services
+      de médias audiovisuels»), compte tenu de l'évolution des réalités du marché
+  languages:
+    en:
+      file_path: data/raw/dm07_avms/en.html
+      file_type: html
+      sha256: 13a7c3030aace659db8e39e3c72b589d9131a79891eb91c1ce8ee775dc4e7d5d
+      size_bytes: 267084
+      source_url: http://publications.europa.eu/resource/cellar/dc60e4a5-f2e5-11e8-9982-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:06:31Z'
+    de:
+      file_path: data/raw/dm07_avms/de.html
+      file_type: html
+      sha256: 47102ee347825fca4aa33d3acb80bbe56adc95651ab189be81748468d137a768
+      size_bytes: 279971
+      source_url: http://publications.europa.eu/resource/cellar/dc60e4a5-f2e5-11e8-9982-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:06:42Z'
+    fr:
+      file_path: data/raw/dm07_avms/fr.html
+      file_type: html
+      sha256: c26ee171b87dce49c06ef61908d8996a8a68565ac51df4e30cf5cd47068c791b
+      size_bytes: 279264
+      source_url: http://publications.europa.eu/resource/cellar/dc60e4a5-f2e5-11e8-9982-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:06:53Z'
+- doc_id: dm08_dsa_impl
+  celex: 32024R0903
+  theme: digital_markets
+  titles:
+    en: REGULATION (EU) 2024/903 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      13 March 2024 laying down measures for a high level of public sector interoperability
+      across the Union (Interoperable Europe Act)
+    de: VERORDNUNG (EU) 2024/903 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 13.
+      März 2024 über Maßnahmen für ein hohes Maß an Interoperabilität des öffentlichen
+      Sektors in der Union (Verordnung für ein interoperables Europa)
+    fr: RÈGLEMENT (UE) 2024/903 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 13 mars 2024
+      établissant des mesures destinées à assurer un niveau élevé d’interopérabilité
+      du secteur public dans l’ensemble de l’Union (règlement pour une Europe interopérable)
+  languages:
+    en:
+      file_path: data/raw/dm08_dsa_impl/en.html
+      file_type: html
+      sha256: 687062f0a4789ff3125e4b2b3d7a9da228aef2ea599db885688cff2a6693d2ce
+      size_bytes: 246404
+      source_url: http://publications.europa.eu/resource/cellar/c008bcb6-e7ec-11ee-9ea8-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:06:55Z'
+    de:
+      file_path: data/raw/dm08_dsa_impl/de.html
+      file_type: html
+      sha256: 04bbe07adea21bb6e3e68cb02677bc460e4abbcbd3664445b56fa7e10ae30555
+      size_bytes: 263223
+      source_url: http://publications.europa.eu/resource/cellar/c008bcb6-e7ec-11ee-9ea8-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:06:57Z'
+    fr:
+      file_path: data/raw/dm08_dsa_impl/fr.html
+      file_type: html
+      sha256: ff3ac40c1cb49ee28ef6634bf02df9e532c0bb8b60aaf39e65201d80c0caddd1
+      size_bytes: 269241
+      source_url: http://publications.europa.eu/resource/cellar/c008bcb6-e7ec-11ee-9ea8-01aa75ed71a1.0010.03/DOC_1
+      fetched_at: '2026-12-22T16:06:59Z'
+- doc_id: dm09_dma_impl
+  celex: 32024R1083
+  theme: digital_markets
+  titles:
+    en: REGULATION (EU) 2024/1083 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      11 April 2024 establishing a common framework for media services in the internal
+      market and amending Directive 2010/13/EU (European Media Freedom Act) (Text
+      with EEA relevance)
+    de: VERORDNUNG (EU) 2024/1083 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 11.
+      April 2024 zur Schaffung eines gemeinsamen Rahmens für Mediendienste im Binnenmarkt
+      und zur Änderung der Richtlinie 2010/13/EU (Europäisches Medienfreiheitsgesetz)
+      (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2024/1083 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 11 avril 2024
+      établissant un cadre commun pour les services de médias dans le marché intérieur
+      et modifiant la directive 2010/13/UE (règlement européen sur la liberté des
+      médias) (Texte présentant de l’intérêt pour l’EEE)
+  languages:
+    en:
+      file_path: data/raw/dm09_dma_impl/en.html
+      file_type: html
+      sha256: 76ed4f2d8a7c24e35b2047abc6f2ddb089f19b1142113030540ee803328a39a9
+      size_bytes: 344753
+      source_url: http://publications.europa.eu/resource/cellar/d9f4ded9-fc54-11ee-a251-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:07:00Z'
+    de:
+      file_path: data/raw/dm09_dma_impl/de.html
+      file_type: html
+      sha256: 4944c3b3951b2f9220aad1d9b08a4b635bc900f3bb311900c6173c7f55bdfd80
+      size_bytes: 370199
+      source_url: http://publications.europa.eu/resource/cellar/d9f4ded9-fc54-11ee-a251-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:07:02Z'
+    fr:
+      file_path: data/raw/dm09_dma_impl/fr.html
+      file_type: html
+      sha256: 1b19441f1e304eee991739db25d2b3ae0858ae24de375b22892c7db1b4acf11b
+      size_bytes: 381858
+      source_url: http://publications.europa.eu/resource/cellar/d9f4ded9-fc54-11ee-a251-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:07:04Z'
+- doc_id: dm10_consumer_rights
+  celex: 32011L0083
+  theme: digital_markets
+  titles:
+    en: DIRECTIVE 2011/83/EU OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 25 October
+      2011 on consumer rights, amending Council Directive 93/13/EEC and Directive
+      1999/44/EC of the European Parliament and of the Council and repealing Council
+      Directive 85/577/EEC and Directive 97/7/EC of the European Parliament and of
+      the Council (Text with EEA relevance)
+    de: RICHTLINIE 2011/83/EU DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 25. Oktober
+      2011 über die Rechte der Verbraucher, zur Abänderung der Richtlinie 93/13/EWG
+      des Rates und der Richtlinie 1999/44/EG des Europäischen Parlaments und des
+      Rates sowie zur Aufhebung der Richtlinie 85/577/EWG des Rates und der Richtlinie
+      97/7/EG des Europäischen Parlaments und des Rates (Text von Bedeutung für den
+      EWR)
+    fr: DIRECTIVE 2011/83/UE DU PARLEMENT EUROPÉEN ET DU CONSEIL du 25 octobre 2011
+      relative aux droits des consommateurs, modifiant la directive 93/13/CEE du Conseil
+      et la directive 1999/44/CE du Parlement européen et du Conseil et abrogeant
+      la directive 85/577/CEE du Conseil et la directive 97/7/CE du Parlement européen
+      et du Conseil (Texte présentant de l'intérêt pour l'EEE)
+  languages:
+    en:
+      file_path: data/raw/dm10_consumer_rights/en.html
+      file_type: html
+      sha256: 6e9c0ddd987ff051e2ca291bf04cc7891ec002e04e1e5ea4a00f3ba4845e1b3a
+      size_bytes: 298947
+      source_url: http://publications.europa.eu/resource/cellar/6c8e7593-7a75-4b58-b709-542f06ee7a28.0018.03/DOC_1
+      fetched_at: '2026-12-22T16:07:05Z'
+    de:
+      file_path: data/raw/dm10_consumer_rights/de.html
+      file_type: html
+      sha256: 6538b6172dfecd38c0002c1e510036a1ac59759bc2bfaeb051d89aee3840ea48
+      size_bytes: 314799
+      source_url: http://publications.europa.eu/resource/cellar/6c8e7593-7a75-4b58-b709-542f06ee7a28.0002.03/DOC_1
+      fetched_at: '2026-12-22T16:07:14Z'
+    fr:
+      file_path: data/raw/dm10_consumer_rights/fr.html
+      file_type: html
+      sha256: dd27f96102a63ea4268e7f1839083a63d13c892db0fa1ac976dd1840f6d02bc3
+      size_bytes: 318074
+      source_url: http://publications.europa.eu/resource/cellar/6c8e7593-7a75-4b58-b709-542f06ee7a28.0017.03/DOC_1
+      fetched_at: '2026-12-22T16:07:24Z'
+- doc_id: dm11_parcel
+  celex: 32017R2394
+  theme: digital_markets
+  titles:
+    en: REGULATION (EU) 2017/2394 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of
+      12 December 2017 on cooperation between national authorities responsible for
+      the enforcement of consumer protection laws and repealing Regulation (EC) No
+      2006/2004 (Text with EEA relevance)
+    de: VERORDNUNG (EU) 2017/2394 DES EUROPÄISCHEN PARLAMENTS UND DES RATES vom 12.
+      Dezember 2017 über die Zusammenarbeit zwischen den für die Durchsetzung der
+      Verbraucherschutzgesetze zuständigen nationalen Behörden und zur Aufhebung der
+      Verordnung (EG) Nr. 2006/2004 (Text von Bedeutung für den EWR)
+    fr: RÈGLEMENT (UE) 2017/2394 DU PARLEMENT EUROPÉEN ET DU CONSEIL du 12 décembre
+      2017 sur la coopération entre les autorités nationales chargées de veiller à
+      l’application de la législation en matière de protection des consommateurs et
+      abrogeant le règlement (CE) n o 2006/2004 (Texte présentant de l'intérêt pour
+      l'EEE)
+  languages:
+    en:
+      file_path: data/raw/dm11_parcel/en.html
+      file_type: html
+      sha256: dc3517110bb44d8b67391e553bb08ac472e8b7b47ab426977d9bb884c217f958
+      size_bytes: 253248
+      source_url: http://publications.europa.eu/resource/cellar/016d3a4e-eac2-11e7-9749-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:07:27Z'
+    de:
+      file_path: data/raw/dm11_parcel/de.html
+      file_type: html
+      sha256: 4fea3bfcba60e5fdbd5fd1a49033fd3e5a34ca220945c9e6101d51fd89feb259
+      size_bytes: 262751
+      source_url: http://publications.europa.eu/resource/cellar/016d3a4e-eac2-11e7-9749-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:07:30Z'
+    fr:
+      file_path: data/raw/dm11_parcel/fr.html
+      file_type: html
+      sha256: 7dbfed6e20fa4d3fe8dd763967286dba7daaf00a905db4fb18c0aa1fa23f94b5
+      size_bytes: 270824
+      source_url: http://publications.europa.eu/resource/cellar/016d3a4e-eac2-11e7-9749-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:07:33Z'
+- doc_id: dm12_digital_services
+  celex: 32022R0428
+  theme: digital_markets
+  titles:
+    en: COUNCIL REGULATION (EU) 2022/428 of 15 March 2022 amending Regulation (EU)
+      No 833/2014 concerning restrictive measures in view of Russia's actions destabilising
+      the situation in Ukraine
+    de: VERORDNUNG (EU) 2022/428 DES RATES vom 15. März 2022 zur Änderung der Verordnung
+      (EU) Nr. 833/2014 über restriktive Maßnahmen angesichts der Handlungen Russlands,
+      die die Lage in der Ukraine destabilisieren
+    fr: RÈGLEMENT (UE) 2022/428 DU CONSEIL du 15 mars 2022 modifiant le règlement
+      (UE) n o 833/2014 concernant des mesures restrictives eu égard aux actions de
+      la Russie déstabilisant la situation en Ukraine
+  languages:
+    en:
+      file_path: data/raw/dm12_digital_services/en.html
+      file_type: html
+      sha256: 45aa8196c2d5e5b24b8f9b2b0fec4afb8f8feb298081ce6c2a5ad15711de9df6
+      size_bytes: 495781
+      source_url: http://publications.europa.eu/resource/cellar/76835ba7-a47d-11ec-83e1-01aa75ed71a1.0006.03/DOC_1
+      fetched_at: '2026-12-22T16:07:34Z'
+    de:
+      file_path: data/raw/dm12_digital_services/de.html
+      file_type: html
+      sha256: a4e8f42a17c2039ecc271bdf2dc4739f015ddd21126079e2c01ad5a47a774e87
+      size_bytes: 506238
+      source_url: http://publications.europa.eu/resource/cellar/76835ba7-a47d-11ec-83e1-01aa75ed71a1.0004.03/DOC_1
+      fetched_at: '2026-12-22T16:07:36Z'
+    fr:
+      file_path: data/raw/dm12_digital_services/fr.html
+      file_type: html
+      sha256: e2597d363718b0de008b8332be3c08defd487d7c8f81e6c7c9cf03d69cca8282
+      size_bytes: 510520
+      source_url: http://publications.europa.eu/resource/cellar/76835ba7-a47d-11ec-83e1-01aa75ed71a1.0009.03/DOC_1
+      fetched_at: '2026-12-22T16:07:37Z'
+stats:
+  total_documents: 36
+  total_files: 108
+  total_size_bytes: 51655557
+  total_size_mb: 49.26
+  html_files: 102
+  pdf_files: 6
+  languages:
+  - en
+  - de
+  - fr
+  themes:
+    data_protection: 12
+    ai: 12
+    digital_markets: 12
+  missing: []
