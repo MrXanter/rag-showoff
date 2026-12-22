@@ -1,0 +1,214 @@
+---
+status: in-progress
+phase: 1
+updated: 2026-12-22
+project: rag-showoff
+---
+
+# Implementation Plan — Multilingual RAG Q&A on a Free ZeroGPU Space
+
+## Goal
+Ship a portfolio-grade multilingual (EN/DE/FR) EU legal/policy RAG Q&A demo on a free Hugging Face ZeroGPU Gradio Space: offline ingestion → versioned Qdrant index artifact → grounded, cited answers with hybrid retrieval + reranking, RAGAS-evaluated and CI/CD-deployed from GitHub.
+
+## How to Use This File (agent protocol)
+Copy-paste goal for the agent:
+
+> Execute `PLAN.md` checkpoints one by one, starting at the checkpoint carrying the CURRENT marker (the single task line with the arrow symbol). For each checkpoint: do the work, verify every "Done when" criterion with real evidence, tick the checkbox, move the CURRENT marker to the next unchecked checkpoint, and update the frontmatter (`status`, `phase`, `updated`). Stop and report at each phase gate. Never tick a box without evidence. Record discoveries and blockers under `## Notes`.
+
+Rules:
+1. Work on exactly ONE checkpoint at a time — the one carrying the CURRENT marker (`grep -n "CURRENT" PLAN.md` must match exactly one task line).
+2. Before starting: set the phase marker to `[IN PROGRESS]`, frontmatter `status: in-progress`, `phase: <n>`, `updated: <date>`.
+3. Complete all "Do" items and verify every "Done when" criterion before ticking the box.
+4. Mark the checkpoint `[x]` immediately after verification, then move the CURRENT marker to the next unchecked checkpoint.
+5. Never mark a checkpoint done without evidence (test output, file path, command result, URL, recorded number).
+6. When all checkpoints in a phase are `[x]`, set the phase `[COMPLETE]` and move to the next phase.
+7. If blocked: set the phase `[BLOCKED]` and frontmatter `status: blocked`; add a dated line under `## Notes` with the blocker and what was tried; use the documented fallback if one exists.
+8. Do not start later checkpoints early. If a discovery changes the plan, record it in `## Notes` first.
+9. This file is the single source of truth. Never delete completed checkpoints or the decision log.
+
+## Context & Decisions
+| Decision | Rationale | Source |
+|---|---|---|
+| ZeroGPU Gradio Space, Python 3.12.12, Gradio 6.x | Free accounts (verified email, >30 days) get up to 2 ZeroGPU Gradio Spaces; only Gradio SDK supported; Python 3.12.12 is a supported ZeroGPU version and satisfies LangChain 1.7 / LangGraph 1.3 (≥3.11) | https://huggingface.co/docs/hub/spaces-zerogpu ; https://docs.langchain.com/oss/python/releases/changelog |
+| LLM: `Qwen/Qwen3.5-9B` (bf16) primary; `Qwen/Qwen3.5-4B` / `google/gemma-4-E4B-it` fallbacks via `LLM_ID` env | Apache 2.0, 201 languages, 9.65B params (~19 GB bf16) fits 48 GB `large` ZeroGPU; pick by bake-off on golden set | https://huggingface.co/Qwen/Qwen3.5-9B |
+| Embeddings: `Qwen/Qwen3-Embedding-0.6B` (dense, 1024-d) + BM25 sparse | 64.33 MTEB multilingual vs BGE-M3 59.56 at same size; Apache 2.0; 32K ctx; cheap at query time | Qwen3-Embedding card / MTEB comparisons (Nov–Dec 2026) |
+| Reranker: `Qwen/Qwen3-Reranker-0.6B` (fallback `BAAI/bge-reranker-v2-m3`) | MMTEB-R 66.36 vs 58.36; 0.6B is fast on ZeroGPU | Qwen3 Embedding paper (arXiv:2506.05176); reranker.uk (Nov 2026) |
+| Hybrid retrieval in Qdrant local `:memory:` (dense + sparse prefetch, RRF) | No server needed; sparse vector with `modifier=IDF` for BM25; index inherited by ZeroGPU forked GPU worker | https://qdrant.tech/documentation/search-tuning/hybrid-search/ |
+| Offline ingestion → parquet + manifest on HF Dataset repo; Space loads at boot | ZeroGPU disk is ephemeral (50 GB, wiped on restart); reproducible, versioned index; evals run on identical artifact | https://huggingface.co/docs/hub/en/spaces-overview |
+| LangChain v1: `langchain-core` LCEL + custom `BaseRetriever` + custom LLM `Runnable` bridging to `@spaces.GPU`; LangGraph only for optional "deep mode" | v1 is the current API (1.7.0, Dec 15 2026); custom runnable avoids `HuggingFacePipeline` device conflicts with ZeroGPU's CUDA emulation | https://docs.langchain.com/oss/python/releases/langchain-v1 |
+| RAGAS 0.4.4 collections API (`ragas.metrics.collections`, `llm_factory`, `ascore()`) with Gemini judge | Current API; legacy `evaluate()` deprecated; pin ≥0.4.4 (CVE-2026-6587 fix) | https://pypi.org/project/ragas ; https://docs.ragas.io |
+| Eval runs in GitHub Actions (secret `GEMINI_API_KEY`), not on Space; fallback judge Groq/OpenRouter | Keeps 5 min/day per-visitor GPU quota for the demo; free judge APIs still exist while HF Inference Providers free credit is gone | https://huggingface.co/docs/inference-providers/pricing ; freellm.today (Dec 14 2026) |
+| Refusal via rerank-score threshold + programmatic citation validation; LLM self-check only in optional deep mode | Single GPU call per turn keeps latency and quota consumption low | https://huggingface.co/docs/hub/spaces-zerogpu |
+| Corpus: 30–40 EU legal/policy documents × EN/DE/FR (~4–8k chunks) | Same document in 3 languages enables clean cross-lingual eval; stays under Qdrant local-mode 20k-point warning | EUR-Lex reuse policy; qdrant-client local-mode limits |
+| Fixed curated corpus (no visitor uploads) | Reproducible evals; no persistence or auth needed on ephemeral ZeroGPU disk | User decision, 2026-12-18 |
+| Free judge API: Gemini (user-created key, unverified) with Groq/OpenRouter fallback | Key exists but has not been smoke-tested yet — verify in 1.1 | User decision, 2026-12-18 |
+
+## Target Repository Layout
+```
+rag-showoff/
+├── PLAN.md                        # this file (single source of truth)
+├── README.md                      # portfolio README (arch, eval table, limitations)
+├── pyproject.toml / uv.lock
+├── Makefile                       # install, lint, format, typecheck, test, ingest, eval
+├── .env.example                   # HF_TOKEN, GEMINI_API_KEY, GROQ_API_KEY, LLM_ID
+├── .github/workflows/
+│   ├── ci.yml                     # lint, typecheck, unit tests
+│   ├── ingest.yml                 # workflow_dispatch: build + publish index artifact
+│   ├── eval.yml                   # manual/nightly: RAGAS + retrieval metrics report
+│   └── deploy-space.yml           # build wheel + push space/ to HF Space repo
+├── src/rag_showoff/
+│   ├── config.py                  # pydantic-settings
+│   ├── ingest/                    # parse.py, chunk.py, embed.py, build_index.py, manifest.py
+│   ├── retrieval/                 # store.py, retriever.py, rerank.py
+│   ├── generation/                # prompt.py, llm.py, citations.py, pipeline.py
+│   ├── eval/                      # retrieval_metrics.py, generation_metrics.py, report.py
+│   └── runtime/                   # gpu_models.py (module-scope CUDA loading), space_app.py
+├── space/                         # HF Space payload (pushed by deploy-space.yml)
+│   ├── app.py                     # imports spaces first, launches Gradio
+│   ├── README.md                  # sdk: gradio, sdk_version, python_version "3.12.12"
+│   └── requirements.txt
+├── scripts/fetch_corpus.py
+├── data/
+│   ├── corpus_manifest.yaml
+│   ├── raw/ (gitignored if large) / parsed/ (gitignored)
+├── evals/golden_set.jsonl
+├── reports/                       # eval_<date>.json, baseline.json, markdown reports
+├── docs/                          # screenshots, GIFs, architecture
+└── tests/
+```
+
+## Technical Constraints & Gotchas
+- **ZeroGPU hosting**: Gradio SDK only. Up to 2 free ZeroGPU Spaces per eligible account. `large` = half RTX Pro 6000 Blackwell (48 GB), `xlarge` = 96 GB at 2× quota. Quota per caller: 2 min/day unauthenticated, 5 min/day free account, 40 min/day PRO. Default 60 s per `@spaces.GPU` call; pass `duration=` (int or callable) as needed. No `torch.compile` (AOTI possible, not needed). Free hardware sleeps after 48 h inactivity.
+- **ZeroGPU code patterns**: `import spaces` before `torch`/`transformers`. Load models at module scope and place them on `"cuda"` (CUDA emulation is active outside `@spaces.GPU`; lazy-loading inside the function is discouraged). Decorate the exact function bound to the Gradio event handler (startup scan). `@spaces.GPU` supports generator functions (streaming). Inside the function use threads only — no multiprocessing. `gr.State` is pickled on every yield: keep history small. Set stopping criteria and stop generation on `GeneratorExit` (Gradio stop button).
+- **Space runtime**: Space disk is ephemeral (50 GB, wiped on restart). Model weights (~21 GB total: 9B LLM + 0.6B embedder + 0.6B reranker) download at startup/build → measure cold start in 5.1; shrink LLM first if too slow. Index artifact is pulled from HF Dataset at boot. `space/README.md` metadata example: `sdk: gradio`, `sdk_version: 6.19.0`, `python_version: "3.12.12"`, `app_file: app.py`; select ZeroGPU hardware in Space settings.
+- **Qwen3.5-9B**: hybrid linear-attention VLM (`image-text-to-text`, Apache 2.0, 9.65B params, 201 languages). Load with `AutoModelForImageTextToText` + `AutoProcessor`, bf16, `attn_implementation="sdpa"`; use `disable_compile=True` in `generate()` if needed; assisted generation is rejected for stateful models. Text-only RAG is fine; verify in bake-off 5.1 and fall back to `Qwen3.5-4B` or `gemma-4-E4B-it` if loader/latency issues.
+- **Embeddings / reranker**: Qwen3-Embedding-0.6B uses query/document instruction formatting per model card; pin model revisions in the manifest. Qwen3-Reranker-0.6B is a generative reranker (causal LM, score = yes/no logit on the last position) — wrap it behind a small scorer interface; `bge-reranker-v2-m3` is the drop-in fallback.
+- **Qdrant local mode**: `QdrantClient(":memory:")` supports named dense + sparse vectors, `prefetch`, `RrfQuery(rrf=Rrf())`, and payload filters, but brute-forces and warns above 20k points. Keep corpus ≤ ~8k chunks. Sparse config needs `modifier=models.Modifier.IDF` for BM25. Local mode is single-process; the ZeroGPU forked worker inherits the in-memory index (read-only use).
+- **LangChain / LangGraph versions**: `langchain` 1.7.x, `langchain-core` 1.8.x, `langgraph` 1.3.x (Dec 2026). Python ≥ 3.11 required (use 3.12.12). `create_agent` is for tool agents (not needed here); LCEL + custom runnables + LangGraph StateGraph for the RAG flow.
+- **RAGAS**: 0.4.4+ collections API — `from ragas.metrics.collections import Faithfulness, ContextPrecision, ContextRecall, ResponseRelevancy, FactualCorrectness`; judge via `llm_factory(...)` + `AsyncOpenAI(base_url=...)`; `DiskCacheBackend` for caching; legacy `evaluate()` is deprecated. Judge LLM: Gemini (verify in 1.1), fallback Groq/OpenRouter.
+- **Secrets**: `HF_TOKEN` (write: Space + Dataset repos) and `GEMINI_API_KEY` live in GitHub Actions secrets and Space secrets only. Never commit `.env` or keys; `.env.example` lists names only.
+- **Security**: retrieved context is untrusted data — delimit with explicit tags, instruct the model to ignore instructions found in context, require `[n]` citations, validate citations programmatically, refuse when rerank score < threshold.
+
+## Phase 1: Foundation & environment verification [IN PROGRESS]
+- [x] **1.1 Verify prerequisites**
+  - Do: Smoke-test the Gemini key with one minimal call (SDK or REST); record working model ID + date. Confirm HF account eligibility for ZeroGPU (verified email, >30 days). Create HF Dataset repo `<user>/rag-showoff-index`, HF Space (Gradio SDK, ZeroGPU hardware selected), and public GitHub repo `rag-showoff`. Verify HF token scopes (write on Spaces + Datasets). If Gemini fails, create a Groq or OpenRouter key as judge fallback.
+  - Done when: `## Notes` records smoke-test result (pass/fail, model ID, date), repo URLs (GitHub, HF Dataset, HF Space), and chosen judge provider; any failed prerequisite has a documented fallback.
+- [IN PROGRESS] 1.2 Scaffold repo ← CURRENT
+  - Do: `uv` project with Python 3.12 and src layout `src/rag_showoff/{ingest,retrieval,generation,eval,runtime}`; add ruff, mypy, pytest, pre-commit, Makefile targets (`install`, `lint`, `format`, `typecheck`, `test`, `ingest`, `eval`); `.env.example`, `.gitignore`, LICENSE, README skeleton; initial commit.
+  - Done when: `uv sync` succeeds; `make lint typecheck test` runs clean (placeholder test allowed); tree matches "Target Repository Layout"; committed.
+- [ ] 1.3 Add `ci.yml`
+  - Do: GitHub Actions on push/PR: uv setup, Python 3.12, `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy`, `pytest` with coverage, uv cache.
+  - Done when: workflow file valid; green run on GitHub; URL recorded in Notes.
+- [ ] 1.4 Config layer
+  - Do: `src/rag_showoff/config.py` with `pydantic-settings`: model IDs + revisions, index artifact repo + version, Qdrant collection name, retrieval params (`top_k_dense`, `top_k_sparse`, `rrf_k`, `rerank_top_n`, `top_k_final`, `refusal_threshold`), generation params (`max_new_tokens=400`, temperature), paths, secrets from env; update `.env.example`; unit tests for defaults and env overrides.
+  - Done when: `pytest tests/test_config.py` passes; no secrets hardcoded; defaults documented in README skeleton.
+
+## Phase 2: Corpus & offline ingestion [PENDING]
+- [ ] 2.1 Curate corpus
+  - Do: Select 30–40 EU legal/policy documents (regulations/directives/guidance) across 2–3 coherent themes (e.g., data protection, AI, digital markets). Write `scripts/fetch_corpus.py` to fetch EN, DE, FR versions from EUR-Lex/CELLAR (HTML or PDF), idempotent and checksummed. Create `data/corpus_manifest.yaml`: doc_id, CELEX id, title per language, lang, source_url, reuse/attribution, sha256, file path.
+  - Done when: manifest validates; fetch script reproduces all files; every doc has EN+DE+FR (or documented exceptions); counts and total size recorded in Notes (target < 300 MB raw).
+- [ ] 2.2 Parsing
+  - Do: `ingest/parse.py` using Docling → normalized markdown/JSON per doc-language with headings, tables, page numbers, title; cache to `data/parsed/`; PyMuPDF fallback on Docling failure; log parse stats (pages, sections, tables, warnings).
+  - Done when: parsed artifacts exist for all manifest docs; 3 docs spot-checked across languages; parser tests on 2 small fixtures; failures documented.
+- [ ] 2.3 Chunking
+  - Do: `ingest/chunk.py`: structure-aware chunker on article/recital/section headings; ~400–600 tokens by Qwen3 tokenizer; 10–15% overlap; breadcrumb prefix (`title > section path`); stable IDs `{doc_id}:{lang}:{section_slug}:{sha1_8}`; payload metadata (doc_id, celex, lang, title, section, pages, source_url, chunk_index); `tests/test_chunk.py`.
+  - Done when: unit tests pass (token bounds, no empty chunks, stable IDs, complete metadata); chunk count + token distribution recorded; sample chunks from each language reviewed for quality.
+- [ ] 2.4 Embeddings + sparse
+  - Do: `ingest/embed.py`: batch embed chunks with `Qwen/Qwen3-Embedding-0.6B` (instruction format per card, pinned revision, normalized dense vectors); BM25 sparse via FastEmbed `Qdrant/bm25` (store sparse indices/values); caching + progress; deterministic output.
+  - Done when: dense + sparse produced for every chunk; counts match; dim = 1024; runtime recorded; fixture test passes.
+- [ ] 2.5 Build + publish artifact
+  - Do: `ingest/build_index.py`: parquet artifact (id, text, dense, sparse_indices, sparse_values, payload JSON) + `manifest.json` (artifact_version, created_at, git_sha, corpus_sha256, model IDs + revisions, chunk config, counts, embedding_dim); publish versioned folder to HF Dataset `<user>/rag-showoff-index` via `huggingface_hub`; `ingest.yml` (`workflow_dispatch`, `HF_TOKEN` secret).
+  - Done when: Dataset repo contains the versioned artifact; checksums verify; `ingest.yml` green on dispatch; artifact size + row count recorded.
+- [ ] 2.6 Ingestion tests
+  - Do: pytest coverage for chunker invariants, deterministic IDs, artifact write→load round-trip, manifest schema validation.
+  - Done when: `make test` green including ingestion tests; CI green.
+
+## Phase 3: Retrieval & generation core [PENDING]
+- [ ] 3.1 Index loader
+  - Do: `retrieval/store.py`: `QdrantClient(":memory:")`; collection with named dense (Cosine, 1024) + sparse (`bm25`, `modifier=IDF`); batched bulk upsert from parquet; optional `lang` payload filter; benchmark boot load time.
+  - Done when: real artifact (4–8k chunks) loads in memory; unit test builds a mini index and filters by lang; load time recorded (target < 30 s).
+- [ ] 3.2 Hybrid retriever
+  - Do: `retrieval/retriever.py`: LangChain `BaseRetriever` over `query_points` with dense + sparse prefetch (limit 20 each), `RrfQuery(rrf=Rrf())`, filters, configurable `top_k`; returns Documents with payload metadata plus a debug trace (dense/sparse/fused scores).
+  - Done when: fixture tests for dense-only, sparse-only, hybrid, filter; trace structure documented; smoke test on real index recorded.
+- [ ] 3.3 Reranker
+  - Do: `retrieval/rerank.py`: `Qwen/Qwen3-Reranker-0.6B` yes/no-logit scorer with instruction-formatted (query, passage) pairs; batch top-20 → top-5; score + configurable threshold; device-agnostic (cpu/cuda); `bge-reranker-v2-m3` behind the same interface.
+  - Done when: unit test with stub scorer passes; top-5 reranked results inspected for 5 sample queries on real index; latency recorded.
+- [ ] 3.4 Pipeline
+  - Do: `generation/prompt.py` (grounded system + user prompt: untrusted context delimited by explicit tags, numbered chunks `[1..n]`, citation rules, answer in question language, explicit refusal when unsupported); `generation/llm.py` (custom LangChain Runnable, streaming + blocking, backend-agnostic — transformers impl for Space, stub for tests); `generation/citations.py` (parse/validate `[n]`; every citation resolves; ≥1 citation or refusal); `generation/pipeline.py` (LCEL or LangGraph: retrieve → rerank → refuse-check → generate → validate; optional deep mode with 1 query rewrite + faithfulness self-check, off by default).
+  - Done when: tests cover refusal path (below threshold), invalid citation handling, planted prompt-injection document, cross-lingual question; end-to-end run with stub LLM.
+- [ ] 3.5 Integration tests with stub LLM
+  - Do: integration tests with fake LLM + fixture index; snapshot prompt to assert context delimiting and numbering; assert no network access in unit/integration tests.
+  - Done when: `make test` green; coverage report for core modules recorded.
+
+## Phase 4: Golden set & evaluation harness [PENDING]
+- [ ] 4.1 Golden set
+  - Do: `evals/golden_set.jsonl` with 60–90 items balanced across EN/DE/FR; categories: single-doc factual, multi-doc synthesis, cross-lingual (question lang ≠ evidence lang), unanswerable/out-of-scope, prompt-injection; fields: id, question, lang, category, answerable, reference_answer, gold_chunk_ids, gold_sections; LLM-assisted drafting + human verification.
+  - Done when: file validates against schema; lang/category distribution table in Notes; every gold ID exists in the index; unanswerable items reviewed.
+- [ ] 4.2 Retrieval metrics
+  - Do: `eval/retrieval_metrics.py`: recall@k, MRR, nDCG@10 against gold sections; ablation runner (dense-only vs hybrid vs hybrid+rerank); JSON output.
+  - Done when: runs on real index + golden set; ablation table produced and recorded in Notes.
+- [ ] 4.3 Generation metrics
+  - Do: `eval/generation_metrics.py`: RAGAS 0.4.4 collections metrics (Faithfulness, ResponseRelevancy, ContextPrecision, ContextRecall, FactualCorrectness) with Gemini judge (`llm_factory`, `AsyncOpenAI`-compatible client, `DiskCacheBackend`); refusal precision/recall; citation validity rate; run against the pipeline with the Space model config.
+  - Done when: eval completes on the full golden set (or documented subset if quota-limited); judge model + version recorded; results JSON saved.
+- [ ] 4.4 Report + eval CI
+  - Do: `eval/report.py` → markdown + JSON in `reports/`; `eval.yml` (manual + nightly schedule, secret-guarded, advisory thresholds + delta vs baseline); README eval table.
+  - Done when: `eval.yml` green on manual dispatch; report artifact uploaded; README table populated.
+- [ ] 4.5 Baseline run
+  - Do: Freeze retrieval config; run full eval; archive `reports/baseline.json`; note any config changes.
+  - Done when: baseline committed; Notes updated with headline metrics, latency, and judge-call cost estimate.
+
+## Phase 5: ZeroGPU Space app [PENDING]
+- [ ] 5.1 Model bake-off on ZeroGPU
+  - Do: Minimal test Space loading each candidate: `Qwen/Qwen3.5-9B` (`AutoModelForImageTextToText` + `AutoProcessor`, bf16, sdpa, `disable_compile=True` if needed), `Qwen/Qwen3.5-4B`, `google/gemma-4-E4B-it`; measure cold start, TTFT, tok/s, VRAM; verify streaming + citations on 5 golden questions.
+  - Done when: bake-off table recorded; default `LLM_ID` chosen; fallback documented.
+- [ ] 5.2 Space skeleton
+  - Do: `space/app.py`: `import spaces` before torch/transformers; module-scope model loading on `cuda` (embedder, reranker, LLM); index artifact load at boot; single `@spaces.GPU(duration=...)` streaming generator bound to the Gradio handler (embed query → retrieve → rerank → generate with `TextIteratorStreamer` thread + stop criteria on `GeneratorExit`); `space/README.md` (`sdk: gradio`, `sdk_version`, `python_version: "3.12.12"`, `app_file: app.py`); pinned `space/requirements.txt`.
+  - Done when: Space builds and starts; one question returns a streamed, cited answer end-to-end; no import-order or CUDA-emulation errors; startup time recorded.
+- [ ] 5.3 Gradio UI
+  - Do: Chat with streaming markdown + inline citations; sources panel (chunks, scores, metadata, source links); settings (language, deep mode, top-k); EN/DE/FR example queries; retrieval-debug tab (dense/sparse/rerank scores per candidate); about tab (architecture, eval numbers, limitations); custom theme/CSS.
+  - Done when: UI verified on live Space in all 3 languages; citations expandable; debug tab shows scores; screenshots captured to `docs/`.
+- [ ] 5.4 Guardrails & UX
+  - Do: Refusal message when threshold not met; `max_new_tokens` cap ~400; single GPU call per turn by default; simple per-session rate limit; friendly errors for queue/timeout/OOM; latency + GPU-seconds footer; verify prompt-injection delimiting with the planted injection item.
+  - Done when: tests + manual checks on live Space; injection test yields no instruction following; error paths show friendly messages.
+- [ ] 5.5 Deploy workflow
+  - Do: `deploy-space.yml`: build wheel, assemble `space/`, push to HF Space repo with `HF_TOKEN`; verify live Space after deploy; measure GPU quota per query over a 10-question run.
+  - Done when: workflow green; Space updated from a GitHub push; quota/query + latency recorded in Notes; live Space URL in README.
+
+## Phase 6: Documentation & polish [PENDING]
+- [ ] 6.1 README
+  - Do: Problem statement, architecture diagram (Mermaid), stack rationale, eval table + ablations, latency/cost numbers, limitations (judge bias, ZeroGPU quota, corpus scope, local Qdrant scale), local dev instructions (`make install/test/ingest/eval`), security notes, links.
+  - Done when: fresh reader can reproduce locally; every number matches `reports/`; all links valid.
+- [ ] 6.2 Demo assets
+  - Do: Screenshots/GIF, 3 example queries with expected citations, live Space link, HF Dataset link.
+  - Done when: assets in `docs/` and referenced in README.
+- [ ] 6.3 Final QA
+  - Do: Fresh clone + `make install && make test`; secrets audit (`git grep` for keys/tokens); pinned dependencies; tag `v0.1.0`; repo topics/about; optional Langfuse tracing off by default.
+  - Done when: checklist complete; tag pushed; final Notes entry with date and summary.
+
+## Risks & Fallbacks
+| Risk | Fallback |
+|---|---|
+| Qwen3.5-9B loader or throughput problems on ZeroGPU | Switch `LLM_ID` to `Qwen/Qwen3.5-4B` or `google/gemma-4-E4B-it` (bake-off 5.1 decides) |
+| Cold start too slow (~21 GB weights) | Shrink LLM first (4B), keep 0.6B embedder/reranker; consider `xlarge` only if memory-bound (2× quota) |
+| Gemini key does not work / quota too low | Groq or OpenRouter free tier as judge (same OpenAI-compatible client) |
+| Qdrant local mode slow / >20k points | Cap corpus at ~8k chunks; filter by language; drop to numpy dense + BM25 fallback only if local mode fails |
+| RAGAS judge cost/latency too high | Disk cache, subset of golden set for per-PR runs, full set nightly |
+| ZeroGPU quota (5 min/day per signed-in visitor) | Single GPU call per turn, ~400 token cap, streaming, deep mode off by default |
+| Docling parse failures on some PDFs | PyMuPDF fallback; document exceptions in corpus manifest |
+
+## Notes
+- 2026-12-18: Plan created. All sources checked today; ZeroGPU constraints confirmed (Gradio-only, module-scope CUDA loading, generator streaming supported, 5 min/day quota per signed-in visitor / 2 min unauthenticated, 48 GB `large` GPU, 60 s default duration with dynamic callable).
+- 2026-12-18: ZeroGPU pitfalls to code around — decorate the exact function bound to the Gradio event (startup scan), no multiprocessing inside `@spaces.GPU` (threads only), `gr.State` is pickled per yield (keep history small), `import spaces` before torch/transformers.
+- 2026-12-18: Risk — Qwen3.5-9B is a hybrid linear-attention VLM (`image-text-to-text`); if loader or throughput is problematic, fall back to `Qwen3.5-4B` or `gemma-4-E4B-it` (bake-off 5.1 decides).
+- 2026-12-18: Risk — Qdrant local mode brute-forces and warns above 20k points; cap corpus at ~8k chunks. Gemini key unverified → smoke test in 1.1; Groq/OpenRouter judge fallback.
+- 2026-12-18: Eval ablation (dense vs hybrid vs +rerank) is the main "senior signal" artifact alongside the offline/online split and versioned index manifest.
+- 2026-12-18: User prerequisites — HF account eligible for ZeroGPU; public GitHub repo planned; Gemini API key created but unverified.
+- 2026-12-18 (1.1 verification, blocked): **Gemini judge smoke test PASS.** REST `POST /v1beta/models/gemini-3.5-flash-lite:generateContent` returned HTTP 200 and text `OK` (maxOutputTokens=10, temp=0). Date 2026-12-18. Also `gemini-flash-lite-latest` → HTTP 200 `OK`. Chosen judge provider: **Gemini**, model ID **`gemini-3.5-flash-lite`** (fallback: `gemini-flash-lite-latest`; documented fallback: Groq/OpenRouter via OpenAI-compatible client). Key source: `gemini_api_key.txt` in workdir (54 bytes, `AQ.` prefix — not the usual `AIza` form but accepted by the API). Never commit it; add to `.gitignore` in 1.2.
+- 2026-12-18 (1.1 verification): Model probe results — `gemini-3.6-flash`, `gemini-3.7-flash`, `gemini-3.8-flash` timed out (>20 s, consistent with 503 high-demand); `gemini-2.5-flash-lite` → HTTP 404 NOT_FOUND (deprecated). Use `gemini-3.5-flash-lite` as the pinned judge.
+- 2026-12-18 (1.1 verification): **BLOCKER — HF token missing.** No token in env, `~/.cache/huggingface/`, `~/.huggingface/`, `~/.netrc`, or git config; `hf auth whoami` → `Error: Not logged in`. Cannot create `<user>/rag-showoff-index` (Dataset) or the ZeroGPU Gradio Space, and cannot verify ZeroGPU eligibility (verified email, >30 days) or token scopes. **Needed from user: HF token with write scope on Spaces + Datasets.**
+- 2026-12-18 (1.1 verification): **BLOCKER — GitHub auth invalid.** `gh auth status` → HTTP 401 Bad credentials for accounts `MrXanter` (active) and `mgrechanovskiy-spec`; `~/.git-credentials` absent. Cannot create public `rag-showoff` repo. **Needed from user: valid GitHub PAT (repo scope) or `gh auth login`.**
+- 2026-12-18 (1.1 verification): Repo URLs — **none yet** (blocked): GitHub repo, HF Dataset, HF Space all uncreated per instruction not to create repos without tokens.
+- 2026-12-18 (1.1 verification): Environment — Python 3.14.9 system, `uv` 0.13.16 available, 264 GB free on `/mnt/MySSD`; no Python 3.12 interpreter yet (needed for 1.2, installable via uv). Checkpoint 1.1 remains `[IN PROGRESS]` (Gemini criterion met; repo/token criteria blocked). Resume 1.1 once HF_TOKEN and GitHub PAT are provided.
+- 2026-12-22 (1.1 verification, complete): **Gemini judge re-verified** — REST `POST /v1beta/models/gemini-3.5-flash-lite:generateContent` → HTTP 200, text `OK` (prompt 5 + completion 1 = 6 tokens, temp 0, maxOutputTokens 10). Judge: **Gemini / `gemini-3.5-flash-lite`** (fallback: `gemini-flash-lite-latest`, then Groq/OpenRouter).
+- 2026-12-22 (1.1 verification): **HF account + repos done.** Logged in via OAuth device flow as `MrXanter` (account created 2025-07-12, >30 days; OAuth token scopes include `manage-repos`, `write-repos`). Created public Dataset **https://huggingface.co/datasets/MrXanter/rag-showoff-index** and public Gradio Space **https://huggingface.co/spaces/MrXanter/rag-showoff** with `zero-a10g` hardware requested (accepted at creation; runtime stage `NO_APP_FILE` until Phase 5; full ZeroGPU runtime check in 5.2). Email verification not directly queryable via API — inferred eligible from accepted `zero-a10g` Space creation.
+- 2026-12-22 (1.1 verification): **GitHub repo created by user** — public **https://github.com/MrXanter/rag-showoff** (default branch `main`, empty). Write access via repo-scoped SSH deploy key (`~/.ssh/rag_showoff_deploy`, SSH alias `github-rag-showoff`); `ssh -T github-rag-showoff` → `Hi MrXanter/rag-showoff! You've successfully authenticated`. User will add GitHub Actions secrets (`GEMINI_API_KEY`, `HF_TOKEN`) in repo settings when needed (Phases 4–5). Checkpoint 1.1 complete.

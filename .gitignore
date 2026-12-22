@@ -1,0 +1,27 @@
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
+gemini_api_key.txt
+HERMES_GOAL.md
+BLOCKERS_TODO.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Data (large / reproducible artifacts)
+data/raw/
+data/parsed/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
