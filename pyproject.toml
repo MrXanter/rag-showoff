@@ -12,6 +12,7 @@ dev = [
     "mypy>=1.11",
     "pre-commit>=3.7",
     "pytest>=8.2",
+    "pytest-cov>=7.1.0",
     "ruff>=0.6",
 ]
 
