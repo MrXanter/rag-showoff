@@ -8,6 +8,11 @@ license = "MIT"
 authors = [{ name = "MrXanter" }]
 dependencies = [
     "pydantic-settings>=2.16.4",
+    "docling>=2.15.0",
+    "pymupdf>=1.23.0",
+    "pyyaml>=6.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.0.0",
 ]
 
 [dependency-groups]
@@ -17,6 +22,10 @@ dev = [
     "pytest>=8.2",
     "pytest-cov>=7.1.0",
     "ruff>=0.6",
+]
+ingest = [
+    "docling>=2.15.0",
+    "pymupdf>=1.23.0",
 ]
 
 [build-system]
@@ -39,6 +48,7 @@ python_version = "3.12"
 strict = true
 files = ["src"]
 mypy_path = "src"
+exclude = ["src/rag_showoff/ingest/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
