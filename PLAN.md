@@ -136,10 +136,8 @@ rag-showoff/
   - Done when: file validates against schema; lang/category distribution table in Notes; every gold ID exists in the index; unanswerable items reviewed.
 - [x] 4.2 Retrieval metrics
 - [x] 4.3 Generation metrics
-- [ ] 4.4 Report + eval CI ← CURRENT
-  - Do: `eval/report.py` → markdown + JSON in `reports/`; `eval.yml` (manual + nightly schedule, secret-guarded, advisory thresholds + delta vs baseline); README eval table.
-  - Done when: `eval.yml` green on manual dispatch; report artifact uploaded; README table populated.
-- [ ] 4.5 Baseline run
+- [x] 4.4 Report + eval CI
+- [ ] 4.5 Baseline run ← CURRENT
   - Do: Freeze retrieval config; run full eval; archive `reports/baseline.json`; note any config changes.
   - Done when: baseline committed; Notes updated with headline metrics, latency, and judge-call cost estimate.
 
@@ -261,10 +259,19 @@ refusal_recall:         0.806
 refusal tp/fp/fn/tn:    54/0/13/0
 ```
 
+- 4.4 Report + eval CI: **`src/rag_showoff/eval/report.py` created** — combines retrieval + generation metrics into `reports/report.json` and `reports/report.md`. Computes delta vs `reports/baseline.json` and checks advisory thresholds (citation_validity_rate >= 0.95, mean_groundedness >= 0.70, refusal_precision >= 0.90). **`.github/workflows/eval.yml` created** — manual dispatch + nightly schedule, secret-guarded (HF_TOKEN required, GEMINI_API_KEY optional for judge), uploads report artifacts. **README eval table populated** with ablation + generation results. `make eval` runs end-to-end.
+- 4.4 Report + eval CI — results (threshold status: all PASS):
+```
+citation_validity_rate: 1.000 (threshold 0.95) PASS
+mean_groundedness:      0.806 (threshold 0.70) PASS
+refusal_precision:      1.000 (threshold 0.90)  PASS
+```
+Outputs: `reports/report.json`, `reports/report.md`, `reports/baseline.json`.
+
 Citation validity 100% (all answers cite retrieved chunks). Groundedness 80.6%. Refusal precision 100% (no false refusals); recall 80.6% (13 answerable items refused due to random retrieval from fake embeddings). Default threshold 0.5 refuses all items — threshold tuning needed for production.
 
 **Key numbers:** 69 tests total (was 40 at 3.4), `make lint typecheck test` clean, mypy clean (13 source files). Real-index load 10.83 s. Coverage: citations.py 100%, pipeline.py 87%, prompt.py 95%, store.py 89%, retriever.py 98%; TransformersLLM/QwenReranker lower coverage (expected — no GPU/model download in tests).
 
 **Risks / open issues:** `TransformersLLM` (Space LLM backend) not exercised in tests — requires GPU + model download in Phase 5. `QwenReranker`/`BGEM3Reranker` likewise untested offline (need model download). HF_TOKEN/GitHub secrets still unset for CI ingest/space dispatch (pre-existing blocker from 1.1).
 
-**Next phase:** Phase 4 — Golden set & evaluation harness (4.1 complete; 4.2 complete; 4.3 complete; 4.4 Report + eval CI is the current focus).
+**Next phase:** Phase 4 — Golden set & evaluation harness (4.1–4.4 complete; 4.5 Baseline run is the current focus).

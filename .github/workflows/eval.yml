@@ -1,0 +1,83 @@
+name: Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: "Compare against this baseline file (reports/baseline.json if omitted)"
+        required: false
+        default: "reports/baseline.json"
+  schedule:
+    - cron: "0 2 * * *"  # nightly at 02:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Check required secrets
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN secret is required for eval CI"
+            exit 1
+          fi
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::warning::GEMINI_API_KEY secret not set; judge-based metrics will be skipped"
+          fi
+
+      - name: Run retrieval metrics
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          uv run python eval/retrieval_metrics.py \
+            --rerank-items 10 \
+            --out evals/retrieval_metrics_rerank.json
+
+      - name: Run generation metrics
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          uv run python eval/generation_metrics.py \
+            --top-k 5 \
+            --refusal-threshold 0.0 \
+            --out evals/generation_metrics.json
+
+      - name: Build report
+        run: |
+          uv run python -m rag_showoff.eval.report \
+            --retrieval evals/retrieval_metrics_rerank.json \
+            --generation evals/generation_metrics.json \
+            --baseline reports/baseline.json \
+            --out-json reports/report.json \
+            --out-md reports/report.md
+
+      - name: Upload report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: |
+            reports/report.json
+            reports/report.md
+          retention-days: 30
