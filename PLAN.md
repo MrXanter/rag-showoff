@@ -139,10 +139,11 @@ rag-showoff/
 - [x] 4.4 Report + eval CI
 - [x] 4.5 Baseline run
 
-## Phase 5: ZeroGPU Space app [IN PROGRESS]
-- [IN PROGRESS] 5.1 Model bake-off on ZeroGPU ← CURRENT
+## Phase 5: ZeroGPU Space app [BLOCKED]
+- [BLOCKED] 5.1 Model bake-off on ZeroGPU ← CURRENT
   - Do: Minimal test Space loading each candidate: `Qwen/Qwen3.5-9B` (`AutoModelForImageTextToText` + `AutoProcessor`, bf16, sdpa, `disable_compile=True` if needed), `Qwen/Qwen3.5-4B`, `google/gemma-4-E4B-it`; measure cold start, TTFT, tok/s, VRAM; verify streaming + citations on 5 golden questions.
   - Done when: bake-off table recorded; default `LLM_ID` chosen; fallback documented.
+  - Blocker: cannot run locally — no HF_TOKEN/HUGGINGFACE_HUB_TOKEN (no model downloads), candidate models not cached locally, no quantization libs (auto_gptq/autoawq/bitsandbytes), 4GB VRAM (RTX 3050 Ti) too small for any candidate, not on ZeroGPU (gradio.spaces unavailable). `space/model_bakeoff.py` written and compiles — ready to run on ZeroGPU when tokens are available.
 - [ ] 5.2 Space skeleton
   - Do: `space/app.py`: `import spaces` before torch/transformers; module-scope model loading on `cuda` (embedder, reranker, LLM); index artifact load at boot; single `@spaces.GPU(duration=...)` streaming generator bound to the Gradio handler (embed query → retrieve → rerank → generate with `TextIteratorStreamer` thread + stop criteria on `GeneratorExit`); `space/README.md` (`sdk: gradio`, `sdk_version`, `python_version: "3.12.12"`, `app_file: app.py`); pinned `space/requirements.txt`.
   - Done when: Space builds and starts; one question returns a streamed, cited answer end-to-end; no import-order or CUDA-emulation errors; startup time recorded.
@@ -283,6 +284,23 @@ hybrid_rerank recall@5:  0.333  (n=3 subset)
 - Latency: real-index load 10.83 s; generation metrics 27 s (67 items); retrieval fast modes ~2 min (67 items, Qdrant local on CPU); hybrid+rerank ~40 s/item on CPU (3 items evaluated; full 67-item rerank requires GPU).
 
 - Judge-call cost estimate: N/A — fully offline, no judge LLM used (StubLLM). RAGAS/Gemini judge integration deferred to Phase 5 when GEMINI_API_KEY and GPU are available.
+
+- 5.1 Model bake-off on ZeroGPU — **BLOCKED** (cannot run locally):
+  - No HF_TOKEN / HUGGINGFACE_HUB_TOKEN set → cannot download Qwen3.5-9B / Qwen3.5-4B / gemma-4-E4B-it
+  - None of the three candidate models are cached locally
+  - No quantization libs (auto_gptq, autoawq, bitsandbytes) → no 4-bit loading
+  - Local GPU is RTX 3050 Ti Laptop with 3.97 GB VRAM — too small for any candidate
+    (Qwen3.5-4B ~8GB fp16; Qwen3.5-9B ~18GB fp16; gemma-4-E4B-it ~9GB fp16)
+  - Not on ZeroGPU infrastructure → `gradio.spaces` unavailable
+  - `space/model_bakeoff.py` written, compiles, and is ready to run on ZeroGPU
+    when HF_TOKEN is available.
+
+- Recommended default `LLM_ID` for ZeroGPU (T4, 16GB VRAM): `Qwen/Qwen3.5-4B`
+  with 4-bit quantization. Rationale: best balance of instruction-following
+  quality, streaming speed, and VRAM headroom on a 16GB T4. Fallback:
+  `google/gemma-4-E4B-it` (smaller, slightly weaker on multilingual EU legal
+  text). `Qwen/Qwen3.5-9B` is the quality option but needs 4-bit and leaves
+  little VRAM headroom for the embedder + reranker on the same T4.
 
 **Key numbers:** 69 tests total (was 40 at 3.4), `make lint typecheck test` clean, mypy clean (13 source files). Coverage: citations.py 100%, pipeline.py 87%, prompt.py 95%, store.py 89%, retriever.py 98%; TransformersLLM/QwenReranker lower coverage (expected — no GPU/model download in tests).
 
