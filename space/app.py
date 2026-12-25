@@ -1225,10 +1225,7 @@ def build_ui() -> gr.Blocks:
                         "Please try again with a simpler question."
                     )
                 elif "queue" in err_msg.lower():
-                    err_msg = (
-                        "The Space is busy. "
-                        "Please wait a moment and try again."
-                    )
+                    err_msg = "The Space is busy. Please wait a moment and try again."
                 else:
                     err_msg = f"An error occurred: {err_msg}"
                 answer_md, sources_md, debug_md, status = _friendly_error(err_msg)
