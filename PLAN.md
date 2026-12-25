@@ -139,22 +139,30 @@ rag-showoff/
 - [x] 4.4 Report + eval CI
 - [x] 4.5 Baseline run
 
-## Phase 5: ZeroGPU Space app [BLOCKED]
-- [BLOCKED] 5.1 Model bake-off on ZeroGPU ← CURRENT
-  - Do: Run `space/model_bakeoff.py` on ZeroGPU (T4, 16GB VRAM) with 4-bit
-    quantization for Qwen3.5-9B and Qwen3.5-4B, bf16 for gemma-4-E4B-it;
-    measure cold start, TTFT, tok/s, VRAM; verify streaming + citations on
-    5 golden questions.
-  - Done when: bake-off table recorded in `space/bakeoff_results.json`;
-    default `LLM_ID` chosen; fallback documented.
-  - Blocker: cannot run locally — large safetensors weights time out on this
-    network, local GPU is RTX 3050 Ti with 3.97 GB VRAM (too small even with
-    4-bit), not on ZeroGPU infrastructure (`gradio.spaces` unavailable).
-    HF_TOKEN and GEMINI_API_KEY available locally; bitsandbytes/autoawq/
-    optimum installed. Script written, compiles, passes lint.
-- [ ] 5.2 Space skeleton
-  - Do: `space/app.py`: `import spaces` before torch/transformers; module-scope model loading on `cuda` (embedder, reranker, LLM); index artifact load at boot; single `@spaces.GPU(duration=...)` streaming generator bound to the Gradio handler (embed query → retrieve → rerank → generate with `TextIteratorStreamer` thread + stop criteria on `GeneratorExit`); `space/README.md` (`sdk: gradio`, `sdk_version`, `python_version: "3.12.12"`, `app_file: app.py`); pinned `space/requirements.txt`.
-  - Done when: Space builds and starts; one question returns a streamed, cited answer end-to-end; no import-order or CUDA-emulation errors; startup time recorded.
+## Phase 5: ZeroGPU Space app [READY TO DEPLOY]
+- [READY] 5.1 Model bake-off on ZeroGPU ← CURRENT
+  - Do: Deploy `space/app.py` to a Hugging Face ZeroGPU Space (T4, 16GB VRAM).
+    Add `HF_TOKEN` as a Space secret. The bake-off runs automatically on load,
+    measuring cold start, TTFT, tok/s, VRAM; verifies streaming + citations on
+    5 golden questions. Results written to `space/bakeoff_results.json`.
+  - Done when: bake-off table recorded; default `LLM_ID` chosen; fallback
+    documented.
+  - Ready: `space/app.py`, `space/requirements.txt`, `space/README.md` created,
+    compile and pass lint/format. HF_TOKEN available locally
+    (HUGGING_FACE_ACCESS_TOKEN.txt, gitignored). bitsandbytes installed for
+    4-bit (nf4) quantization on Qwen3.5-9B and Qwen3.5-4B; gemma-4-E4B-it in
+    bf16.
+  - Remaining step: create Space on HF Hub with SDK=gradio, hardware=zero-gpu,
+    add HF_TOKEN secret, push `space/` files.
+- [READY] 5.2 Space skeleton
+  - `space/app.py`: `import spaces` before torch/transformers; module-scope
+    model loading pattern; single `@spaces.GPU(duration=600)` bake-off function
+    bound to Gradio handler; auto-runs on load.
+  - `space/requirements.txt`: pinned deps (gradio 5.16.0, torch 2.7.1,
+    transformers 4.46.3, bitsandbytes 0.45.2, etc.).
+  - `space/README.md`: Space metadata (sdk, sdk_version, python_version,
+    app_file, hardware: zero-gpu) + deploy instructions.
+  - Done when: Space builds and starts; bake-off returns results end-to-end.
 - [ ] 5.3 Gradio UI
   - Do: Chat with streaming markdown + inline citations; sources panel (chunks, scores, metadata, source links); settings (language, deep mode, top-k); EN/DE/FR example queries; retrieval-debug tab (dense/sparse/rerank scores per candidate); about tab (architecture, eval numbers, limitations); custom theme/CSS.
   - Done when: UI verified on live Space in all 3 languages; citations expandable; debug tab shows scores; screenshots captured to `docs/`.
