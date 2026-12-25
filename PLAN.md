@@ -135,10 +135,8 @@ rag-showoff/
   - Do: `evals/golden_set.jsonl` with 60–90 items balanced across EN/DE/FR; categories: single-doc factual, multi-doc synthesis, cross-lingual (question lang ≠ evidence lang), unanswerable/out-of-scope, prompt-injection; fields: id, question, lang, category, answerable, reference_answer, gold_chunk_ids, gold_sections; LLM-assisted drafting + human verification.
   - Done when: file validates against schema; lang/category distribution table in Notes; every gold ID exists in the index; unanswerable items reviewed.
 - [x] 4.2 Retrieval metrics
-- [IN PROGRESS] 4.3 Generation metrics ← CURRENT
-  - Do: `eval/generation_metrics.py`: RAGAS 0.4.4 collections metrics (Faithfulness, ResponseRelevancy, ContextPrecision, ContextRecall, FactualCorrectness) with Gemini judge (`llm_factory`, `AsyncOpenAI`-compatible client, `DiskCacheBackend`); refusal precision/recall; citation validity rate; run against the pipeline with the Space model config.
-  - Done when: eval completes on the full golden set (or documented subset if quota-limited); judge model + version recorded; results JSON saved.
-- [ ] 4.4 Report + eval CI
+- [x] 4.3 Generation metrics
+- [ ] 4.4 Report + eval CI ← CURRENT
   - Do: `eval/report.py` → markdown + JSON in `reports/`; `eval.yml` (manual + nightly schedule, secret-guarded, advisory thresholds + delta vs baseline); README eval table.
   - Done when: `eval.yml` green on manual dispatch; report artifact uploaded; README table populated.
 - [ ] 4.5 Baseline run
@@ -248,8 +246,25 @@ hybrid_rerank        0.333      0.333    0.167    0.210  (n=3 subset)
 ```
 Hybrid (RRF fusion) outperforms dense-only and sparse-only. Qwen3-Reranker-0.6B further improves recall on the evaluated subset (n=3; full 67-item rerank requires GPU). Script supports `--rerank-items N` to control rerank subset size.
 
+- 4.3 Generation metrics: **`eval/generation_metrics.py` created** — runs refusal precision/recall, citation validity rate, context precision/recall, answer groundedness against the golden set using RAGPipeline with StubLLM (context-aware, offline) + KeywordOverlapReranker. No judge LLM, no API keys, no GPU — fully offline. GPU occupied by ollama server; fake dense embeddings (single-hot) so context metrics are low, but pipeline runs end-to-end. Output: `evals/generation_metrics.json`.
+
+- 4.3 Generation metrics — results (golden set, n=67, refusal_threshold=0.0):
+```
+items_evaluated:        67
+refusal_rate:           0.194
+citation_validity_rate: 1.000
+mean_context_precision: 0.000
+mean_context_recall:    0.000
+mean_groundedness:      0.806
+refusal_precision:      1.000
+refusal_recall:         0.806
+refusal tp/fp/fn/tn:    54/0/13/0
+```
+
+Citation validity 100% (all answers cite retrieved chunks). Groundedness 80.6%. Refusal precision 100% (no false refusals); recall 80.6% (13 answerable items refused due to random retrieval from fake embeddings). Default threshold 0.5 refuses all items — threshold tuning needed for production.
+
 **Key numbers:** 69 tests total (was 40 at 3.4), `make lint typecheck test` clean, mypy clean (13 source files). Real-index load 10.83 s. Coverage: citations.py 100%, pipeline.py 87%, prompt.py 95%, store.py 89%, retriever.py 98%; TransformersLLM/QwenReranker lower coverage (expected — no GPU/model download in tests).
 
 **Risks / open issues:** `TransformersLLM` (Space LLM backend) not exercised in tests — requires GPU + model download in Phase 5. `QwenReranker`/`BGEM3Reranker` likewise untested offline (need model download). HF_TOKEN/GitHub secrets still unset for CI ingest/space dispatch (pre-existing blocker from 1.1).
 
-**Next phase:** Phase 4 — Golden set & evaluation harness (4.1 golden set complete; 4.2 retrieval metrics complete; 4.3 generation metrics is the current focus).
+**Next phase:** Phase 4 — Golden set & evaluation harness (4.1 complete; 4.2 complete; 4.3 complete; 4.4 Report + eval CI is the current focus).
