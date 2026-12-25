@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 gemini_api_key.txt
+*HUGGING_FACE_ACCESS_TOKEN*
 embed_direct.py
 HERMES_GOAL.md
 BLOCKERS_TODO.md

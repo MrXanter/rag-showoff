@@ -13,10 +13,10 @@ Designed to run on a Hugging Face ZeroGPU Space (T4, 16GB VRAM).  When run
 outside ZeroGPU (e.g. locally), it reports the environment as unsupported and
 exits with a clear message instead of failing mysteriously.
 
-Candidates:
-  * Qwen/Qwen3.5-9B        (AutoModelForImageTextToText + AutoProcessor)
-  * Qwen/Qwen3.5-4B        (same)
-  * google/gemma-4-E4B-it  (AutoModelForCausalLM + AutoTokenizer)
+Candidates (all with 4-bit quantization where beneficial):
+  * Qwen/Qwen3.5-9B        (AutoModelForImageTextToText + AutoProcessor, 4-bit)
+  * Qwen/Qwen3.5-4B        (same, 4-bit)
+  * google/gemma-4-E4B-it  (AutoModelForCausalLM + AutoTokenizer, bf16)
 
 Usage on ZeroGPU:
     python space/model_bakeoff.py
@@ -38,7 +38,15 @@ from transformers import (
     AutoModelForImageTextToText,
     AutoProcessor,
     AutoTokenizer,
+    BitsAndBytesConfig,
 )
+
+try:
+    import bitsandbytes  # noqa: F401  (availability flag for 4-bit)
+
+    BITSANDBYTES_AVAILABLE = True
+except ImportError:  # pragma: no cover - local dev only
+    BITSANDBYTES_AVAILABLE = False
 
 SPACES_AVAILABLE = find_spec("spaces") is not None
 
@@ -75,7 +83,18 @@ GOLDEN_QUESTIONS = [
     },
 ]
 
+# 4-bit quantization config (NF4 + double quant) used for larger models.
+BNB_4BIT_CONFIG = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_compute_dtype=torch.bfloat16,
+    bnb_4bit_quant_type="nf4",
+    bnb_4bit_use_double_quant=True,
+)
+
 # Candidate models for the ZeroGPU bake-off.
+# ``use_quantization`` enables 4-bit loading via bitsandbytes -- essential for
+# models that would not fit in fp16/bf16 on a 16GB T4 alongside the embedder
+# and reranker.
 CANDIDATES: list[dict[str, Any]] = [
     {
         "model_id": "Qwen/Qwen3.5-9B",
@@ -83,6 +102,7 @@ CANDIDATES: list[dict[str, Any]] = [
         "loader": "automodel_for_image_text_to_text",
         "dtype": torch.bfloat16,
         "attn_implementation": "sdpa",
+        "use_quantization": True,
     },
     {
         "model_id": "Qwen/Qwen3.5-4B",
@@ -90,6 +110,7 @@ CANDIDATES: list[dict[str, Any]] = [
         "loader": "automodel_for_image_text_to_text",
         "dtype": torch.bfloat16,
         "attn_implementation": "sdpa",
+        "use_quantization": True,
     },
     {
         "model_id": "google/gemma-4-E4B-it",
@@ -97,6 +118,7 @@ CANDIDATES: list[dict[str, Any]] = [
         "loader": "automodel_for_causal_lm",
         "dtype": torch.bfloat16,
         "attn_implementation": "sdpa",
+        "use_quantization": False,
     },
 ]
 
@@ -166,7 +188,6 @@ def stream_generate(
     total_time = time.perf_counter() - start
     full_text = "".join(generated)
 
-    # Rough token count: count words + punctuation as tokens.
     num_tokens = len(tokenizer(full_text).input_ids) if full_text else 0
     if first_token_time is not None:
         ttft = first_token_time - start
@@ -192,11 +213,13 @@ def bake_off_one(candidate: dict[str, Any]) -> dict[str, Any]:
     loader = candidate["loader"]
     dtype = candidate["dtype"]
     attn = candidate["attn_implementation"]
+    use_quant = candidate.get("use_quantization", False) and BITSANDBYTES_AVAILABLE
 
     result: dict[str, Any] = {
         "model_id": model_id,
         "revision": revision,
         "loader": loader,
+        "quantization": "4-bit (nf4)" if use_quant else "bf16",
         "status": "failed",
         "error": None,
         "cold_start_s": None,
@@ -209,6 +232,10 @@ def bake_off_one(candidate: dict[str, Any]) -> dict[str, Any]:
         result["error"] = "CUDA not available (not on ZeroGPU or no GPU)"
         return result
 
+    if use_quant and not BITSANDBYTES_AVAILABLE:
+        result["error"] = "bitsandbytes not available; cannot load in 4-bit"
+        return result
+
     torch.cuda.empty_cache()
     load_start = time.perf_counter()
 
@@ -217,27 +244,33 @@ def bake_off_one(candidate: dict[str, Any]) -> dict[str, Any]:
             processor = AutoProcessor.from_pretrained(
                 model_id, revision=revision, trust_remote_code=True
             )
-            model = AutoModelForImageTextToText.from_pretrained(
-                model_id,
+            load_kwargs: dict[str, Any] = dict(
                 revision=revision,
                 trust_remote_code=True,
-                torch_dtype=dtype,
                 attn_implementation=attn,
                 device_map="auto",
             )
+            if use_quant:
+                load_kwargs["quantization_config"] = BNB_4BIT_CONFIG
+            else:
+                load_kwargs["torch_dtype"] = dtype
+            model = AutoModelForImageTextToText.from_pretrained(model_id, **load_kwargs)
             tokenizer = processor.tokenizer
         else:
             tokenizer = AutoTokenizer.from_pretrained(
                 model_id, revision=revision, trust_remote_code=True
             )
-            model = AutoModelForCausalLM.from_pretrained(
-                model_id,
+            load_kwargs = dict(
                 revision=revision,
                 trust_remote_code=True,
-                torch_dtype=dtype,
                 attn_implementation=attn,
                 device_map="auto",
             )
+            if use_quant:
+                load_kwargs["quantization_config"] = BNB_4BIT_CONFIG
+            else:
+                load_kwargs["torch_dtype"] = dtype
+            model = AutoModelForCausalLM.from_pretrained(model_id, **load_kwargs)
 
         model.eval()
 
@@ -301,12 +334,13 @@ def main() -> int:
 
     print(f"GPU: {torch.cuda.get_device_name(0)}")
     print(f"VRAM total: {vram_total_gb():.2f} GB")
+    print(f"bitsandbytes available: {BITSANDBYTES_AVAILABLE}")
     print(f"Candidates: {len(CANDIDATES)}")
     print()
 
     results: list[dict[str, Any]] = []
     for candidate in CANDIDATES:
-        print(f"Loading {candidate['model_id']} ...")
+        print(f"Loading {candidate['model_id']} ({candidate.get('quantization', 'bf16')}) ...")
         res = bake_off_one(candidate)
         results.append(res)
         if res["status"] == "loaded":
@@ -325,12 +359,14 @@ def main() -> int:
     print("MODEL BAKE-OFF SUMMARY")
     print("=" * 70)
     print(
-        f"{'model':<28} {'cold_start':>10} {'vram_gb':>8} {'ttft_s':>8} {'tok/s':>8} {'status':>8}"
+        f"{'model':<28} {'quant':>10} {'cold_start':>10} "
+        f"{'vram_gb':>8} {'ttft_s':>8} {'tok/s':>8} {'status':>8}"
     )
     print("-" * 70)
     for res in results:
         print(
             f"{res['model_id']:<28} "
+            f"{res['quantization']:>10} "
             f"{res['cold_start_s']!s:>10} "
             f"{res['vram_after_load_gb']!s:>8} "
             f"{res.get('mean_ttft_s', '-')!s:>8} "
@@ -342,6 +378,7 @@ def main() -> int:
         "generated_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "gpu": torch.cuda.get_device_name(0) if gpu_available() else None,
         "vram_total_gb": round(vram_total_gb(), 2),
+        "bitsandbytes_available": BITSANDBYTES_AVAILABLE,
         "spaces_available": SPACES_AVAILABLE,
         "candidates": results,
     }
