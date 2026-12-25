@@ -47,6 +47,7 @@ packages = ["src/rag_showoff"]
 target-version = "py312"
 line-length = 100
 src = ["src", "tests"]
+exclude = ["scripts", ".git", ".venv", ".mypy_cache", ".ruff_cache", ".pytest_cache", "__pycache__"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]

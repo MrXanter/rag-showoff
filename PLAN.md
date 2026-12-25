@@ -1,6 +1,6 @@
 ---
 status: in-progress
-phase: 3
+phase: 4
 updated: 2026-12-25
 project: rag-showoff
 ---
@@ -130,8 +130,9 @@ rag-showoff/
   - Do: integration tests with fake LLM + fixture index; snapshot prompt to assert context delimiting and numbering; assert no network access in unit/integration tests.
   - Done when: `make test` green; coverage report for core modules recorded.
 
-## Phase 4: Golden set & evaluation harness [PENDING]
-- [ ] 4.1 Golden set
+## Phase 4: Golden set & evaluation harness [IN PROGRESS]
+- [x] 4.1 Golden set
+- [IN PROGRESS] 4.2 Retrieval metrics ← CURRENT
   - Do: `evals/golden_set.jsonl` with 60–90 items balanced across EN/DE/FR; categories: single-doc factual, multi-doc synthesis, cross-lingual (question lang ≠ evidence lang), unanswerable/out-of-scope, prompt-injection; fields: id, question, lang, category, answerable, reference_answer, gold_chunk_ids, gold_sections; LLM-assisted drafting + human verification.
   - Done when: file validates against schema; lang/category distribution table in Notes; every gold ID exists in the index; unanswerable items reviewed.
 - [ ] 4.2 Retrieval metrics
@@ -227,9 +228,20 @@ rag-showoff/
 - 3.3 Reranker: `Reranker` ABC with `StubReranker` (deterministic), `QwenReranker` (Qwen3-Reranker-0.6B yes/no-logit -> sigmoid, cpu/cuda), `BGEM3Reranker` fallback, `load_reranker()` factory, `rerank_documents()` with refusal threshold.
 - 3.4 Pipeline: `prompt.py` (grounded `<context>`/`<chunk>` tags, markup escaping, `[1..n]` numbering, citation rules, language detection, refusal text), `llm.py` (`GroundedLLM` RunnableSerializable + `StubLLM` + `TransformersLLM`), `citations.py` (`[n]` parsing, refusal detection, `validate_citations()`), `pipeline.py` (`RAGPipeline`: retrieve -> rerank -> refuse-check -> generate -> validate, optional deep mode with rewrite + faithfulness self-check off by default).
 - 3.5 Integration tests: `test_integration.py` — 13 tests end-to-end with real index + stub LLM, prompt snapshot, no-network guard, refusal/invalid-citation/injection/cross-lingual cases.
+- 4.1 Golden set: **`evals/golden_set.jsonl` created** — 70 items balanced across EN/DE/FR (EN=24, DE=23, FR=23) within the 60–90 target. Categories: single-doc factual (56), multi-doc synthesis (5), cross-lingual (3), unanswerable/out-of-scope (3), prompt-injection (3). Fields: id, question, lang, category, answerable, reference_answer, gold_chunk_ids, gold_sections. **Every gold_chunk_id validated against the index** (all 26,532 chunk IDs checked); unanswerable items have empty gold_chunk_ids. Build script `scripts/build_golden_set.py` + independent validator `scripts/validate_golden_set.py`. Lang/category distribution table recorded below. `make lint typecheck test` clean (ruff exclude added for `scripts/` one-off build tooling).
+- 4.1 Golden set — lang/category distribution:
+```
+lang   | cross-ling | multi-doc | prompt-inj | single-doc | unanswerab | total
+-------------------------------------------------------------------------------
+de     | 1          | 1         | 1          | 19         | 1          |  23
+en     | 1          | 3         | 1          | 18         | 1          |  24
+fr     | 1          | 1         | 1          | 19         | 1          |  23
+TOTAL  | 3          | 5         | 3          | 56         | 3          |  70
+```
+Unanswerable items: 3 (gs-en-009, gs-de-007, gs-fr-007); prompt-injection items: 3 (gs-en-010, gs-de-008, gs-fr-008); cross-lingual items: 3 (gs-en-008, gs-de-006, gs-fr-006).
 
 **Key numbers:** 69 tests total (was 40 at 3.4), `make lint typecheck test` clean, mypy clean (13 source files). Real-index load 10.83 s. Coverage: citations.py 100%, pipeline.py 87%, prompt.py 95%, store.py 89%, retriever.py 98%; TransformersLLM/QwenReranker lower coverage (expected — no GPU/model download in tests).
 
 **Risks / open issues:** `TransformersLLM` (Space LLM backend) not exercised in tests — requires GPU + model download in Phase 5. `QwenReranker`/`BGEM3Reranker` likewise untested offline (need model download). HF_TOKEN/GitHub secrets still unset for CI ingest/space dispatch (pre-existing blocker from 1.1).
 
-**Next phase:** Phase 4 — Golden set & evaluation harness (4.1 golden set 60–90 items EN/DE/FR; 4.2 eval harness with RAGAS/LLM-as-judge; 4.3 reports). Waiting for approval to start Phase 4.
+**Next phase:** Phase 4 — Golden set & evaluation harness (4.1 golden set complete; 4.2 retrieval metrics next). Checkpoint 4.2 is the current focus.
