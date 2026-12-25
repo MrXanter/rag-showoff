@@ -19,6 +19,7 @@ dependencies = [
     "numpy>=1.26.0",
     "huggingface-hub>=2.8.0",
     "pyarrow>=27.0.0",
+    "qdrant-client>=1.8.0",
 ]
 
 [dependency-groups]

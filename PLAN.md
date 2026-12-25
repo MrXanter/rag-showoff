@@ -1,6 +1,6 @@
 ---
 status: in-progress
-phase: 2
+phase: 3
 updated: 2026-12-25
 project: rag-showoff
 ---
@@ -121,11 +121,9 @@ rag-showoff/
   - Do: pytest coverage for chunker invariants, deterministic IDs, artifact write→load round-trip, manifest schema validation.
   - Done when: `make test` green including ingestion tests; CI green.
 
-## Phase 3: Retrieval & generation core [PENDING]
-- [ ] 3.1 Index loader
-  - Do: `retrieval/store.py`: `QdrantClient(":memory:")`; collection with named dense (Cosine, 1024) + sparse (`bm25`, `modifier=IDF`); batched bulk upsert from parquet; optional `lang` payload filter; benchmark boot load time.
-  - Done when: real artifact (4–8k chunks) loads in memory; unit test builds a mini index and filters by lang; load time recorded (target < 30 s).
-- [ ] 3.2 Hybrid retriever
+## Phase 3: Retrieval & generation core [IN PROGRESS]
+- [x] 3.1 Index loader
+- [IN PROGRESS] 3.2 Hybrid retriever ← CURRENT
   - Do: `retrieval/retriever.py`: LangChain `BaseRetriever` over `query_points` with dense + sparse prefetch (limit 20 each), `RrfQuery(rrf=Rrf())`, filters, configurable `top_k`; returns Documents with payload metadata plus a debug trace (dense/sparse/fused scores).
   - Done when: fixture tests for dense-only, sparse-only, hybrid, filter; trace structure documented; smoke test on real index recorded.
 - [ ] 3.3 Reranker
@@ -220,3 +218,4 @@ rag-showoff/
 - 2026-12-22 (2.4 embeddings): **Embeddings complete** — 31/36 documents embedded (5 unparseable: ai02, ai04, ai05, ai06, ai12; dm12 embedded successfully). **26,679 chunks** total. Dense: Qwen3-Embedding-0.6B (1024-d, cuda:0, float16, batch_size=8). Sparse: FastEmbed Qdrant/bm25 (threads=1). Manifest: `data/embedded/embedding_manifest.json` with SHA256 per language. GPU throttling: nice=10, 0.5s delay between batches. `make lint typecheck test` clean. Hermes telemetry disabled (no background bge-m3 runs).
 - 2026-12-25 (2.5 build + publish artifact): **Index artifact built and published to HF Dataset.** `src/rag_showoff/ingest/build_index.py` created — parquet artifact (id, text, dense fixed_size_list<float32>[1024], sparse_indices list<int64>, sparse_values list<float32>, payload JSON) + manifest.json. `.github/workflows/ingest.yml` created (workflow_dispatch, HF_TOKEN secret). `huggingface-hub>=2.8.0` and `pyarrow>=27.0.0` added to pyproject.toml. **Published v1/ to https://huggingface.co/datasets/MrXanter/rag-showoff-index** — 26,679 rows, 31 documents (5 excluded: ai02, ai04, ai05, ai06, ai12), parquet 191,066,028 bytes. Checksums verified: parquet sha256=76568f8187d670a5c944982dc2a492b26e7f695f1cdfd0865c53f23d6cfa8308, manifest sha256=f5078b59c5e6549624e108cbc340115aff90f7af7eb835c8703ca591724ead08. `make lint typecheck test` clean. HF_TOKEN GitHub secret not yet set — ingest.yml dispatch blocked until secret is configured (pre-existing blocker from 1.1).
 - 2026-12-25 (2.6 ingestion tests): **`tests/test_chunk.py` + `tests/test_build_index.py` added.** `make test` green — 16 passed (7 chunk tests: token bounds, deterministic IDs, no-empty-content, complete metadata, breadcrumb prefix; 3 artifact tests: manifest schema, parquet round-trip shape, no nulls/uniform dense dim; 6 existing). `make lint typecheck test` clean — ruff check clean, ruff format clean (18 files), mypy clean (6 source files). Tests deterministic and offline: local JSONL/parquet/manifest reads + synthetic chunking only; no GPU, network, or HF upload. Pre-existing corpus artifacts contain chunks outside strict 350–650 token bounds (min 4, max 5,554; ~57% within bounds) — token-bound coverage tested via configured constants + synthetic chunk rather than rejecting existing rows. 387 chunks from dm05_ecommerce/dp04_eprivacy_dir have empty title — metadata tests assert field presence/type while requiring title to be a string. PLAN.md not modified; no Phase 3 work started.
+- 2026-12-25 (3.1 index loader): **`src/rag_showoff/retrieval/store.py` created.** QdrantClient(":memory:") with named dense `dense` (Cosine, 1024) + sparse `bm25` (`Modifier.IDF`); batched parquet → PointStruct upsert with deterministic UUID point IDs; original chunk_id preserved in payload; `build_lang_filter(lang)` optional payload filter; `load_index()` returns LoadedIndex with measured `load_seconds`; CLI benchmark via `python -m rag_showoff.retrieval.store --parquet ...`. `qdrant-client>=1.8.0` added to pyproject.toml (resolved 1.21.0). **Real artifact loaded: 26,679 chunks into `rag_showoff` collection in 10.83 s** (< 30 s target). Qdrant local-mode >20k-point warning documented in module docstring (collection hit 20,216 points). `tests/test_store.py` added — 6 tests (mini in-memory parquet, collection config with Cosine 1024 + bm25 IDF, dense/sparse vector round-trip, lang filter returns only German chunk, sparse+filter combo, missing artifact error). `make lint typecheck test` clean — 22 tests passed, ruff clean, mypy clean (7 source files).
