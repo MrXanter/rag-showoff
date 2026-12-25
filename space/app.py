@@ -136,7 +136,7 @@ _gpu_models_loaded: bool = False
 # ──────────────────────────────────────────────────────────────────────────────
 _request_times: dict[str, list[float]] = defaultdict(list)
 RATE_LIMIT_WINDOW = 60.0  # seconds
-RATE_LIMIT_MAX = 12       # requests per window per session
+RATE_LIMIT_MAX = 12  # requests per window per session
 _gpu_seconds_used: float = 0.0  # wall-clock GPU time accrued this boot
 
 
@@ -884,8 +884,8 @@ def stream_answer(
         return
 
     total_time = time.perf_counter() - start
-    _track_gpu_seconds(total_time - ttft if ttft else total_time)
     ttft = first_token_time - start if first_token_time else 0.0
+    _track_gpu_seconds(total_time - ttft if ttft else total_time)
     gen_time = total_time - ttft
     num_tokens = len(_llm_tokenizer(full_text).input_ids) if full_text else 0
     tok_s = num_tokens / gen_time if gen_time > 0 else 0.0
@@ -942,7 +942,7 @@ def _sources_markdown(docs: list[dict[str, Any]], scores: list[float]) -> str:
             lines.append(f"- **Chunk ID:** {chunk_id}")
         lines.append(f"- **Rerank score:** {score:.4f}")
         lines.append("- <details>")
-        lines.append('  <summary><b>Excerpt</b> (click to expand)</summary>')
+        lines.append("  <summary><b>Excerpt</b> (click to expand)</summary>")
         lines.append("")
         lines.append(f"  {_escape(doc['text'])[:500]}...")
         lines.append("")
@@ -1211,7 +1211,7 @@ def build_ui() -> gr.Blocks:
                         status,
                         "",
                     )
-            except Exception as exc:  # noqa: BLE001 — friendly UX fallback
+            except Exception as exc:  # friendly UX fallback: catch-all for pipeline errors
                 logger.exception("RAG pipeline error for session %s", session_id)
                 err_msg = str(exc).strip() or exc.__class__.__name__
                 if "out of memory" in err_msg.lower() or "oom" in err_msg.lower():

@@ -1,0 +1,62 @@
+name: Deploy Space
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "space/**"
+      - ".github/workflows/deploy-space.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-space-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Build wheel (validates package builds)
+        run: uv build
+
+      - name: Check required secrets
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN secret is required to deploy to HF Space"
+            exit 1
+          fi
+
+      - name: Deploy space/ to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -e
+          SPACE_REPO="https://${HF_TOKEN}@huggingface.co/spaces/MrXanter/rag-showoff"
+          WORK_DIR=$(mktemp -d)
+          git clone "$SPACE_REPO" "$WORK_DIR"
+          cp space/app.py space/requirements.txt space/README.md "$WORK_DIR/"
+          cd "$WORK_DIR"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add -A
+          if ! git commit -m "deploy: update Space app from GitHub (${GITHUB_SHA})"; then
+            echo "No changes to deploy."
+          fi
+          git push
