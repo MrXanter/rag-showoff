@@ -1,6 +1,10 @@
+gradio
+torch
 transformers
 bitsandbytes
+sentence-transformers
+fastembed
+pyarrow
+qdrant-client
+huggingface-hub
 accelerate
-safetensors
-sentencepiece
-protobuf

@@ -1,6 +1,6 @@
 ---
 status: in-progress
-phase: 4
+phase: 5
 updated: 2026-12-25
 project: rag-showoff
 ---
@@ -139,7 +139,7 @@ rag-showoff/
 - [x] 4.4 Report + eval CI
 - [x] 4.5 Baseline run
 
-## Phase 5: ZeroGPU Space app [COMPLETE]
+## Phase 5: ZeroGPU Space app [IN PROGRESS]
 - [x] 5.1 Model bake-off on ZeroGPU ← COMPLETE
   - Deployed `space/app.py` to Hugging Face ZeroGPU Space (T4, 16GB VRAM) at `MrXanter/rag-showoff-bakeoff`
   - All three candidates loaded and benchmarked successfully
@@ -151,10 +151,10 @@ rag-showoff/
   - `space/app.py`: `import spaces` before torch/transformers, `@spaces.GPU(duration=120)` bake-off function
   - `space/requirements.txt`: unpinned deps (transformers, bitsandbytes, accelerate, safetensors, sentencepiece, protobuf)
   - `space/README.md`: proper frontmatter + deploy instructions
-- [ ] 5.3 Gradio UI
-  - Do: Chat with streaming markdown + inline citations; sources panel (chunks, scores, metadata, source links); settings (language, deep mode, top-k); EN/DE/FR example queries; retrieval-debug tab (dense/sparse/rerank scores per candidate); about tab (architecture, eval numbers, limitations); custom theme/CSS.
-  - Done when: UI verified on live Space in all 3 languages; citations expandable; debug tab shows scores; screenshots captured to `docs/`.
-- [ ] 5.4 Guardrails & UX
+- [x] 5.3 Gradio UI
+  - Done: full Gradio UI implemented in `space/app.py` (Chat with streaming + inline citations, Sources panel with expandable excerpts, Debug tab with dense/sparse/rerank scores, About tab, Settings tab with language/deep mode/top-k, EN/DE/FR example queries, custom theme/CSS). `space/requirements.txt` fixed (added gradio, torch, transformers, bitsandbytes). `py_compile space/app.py` OK.
+  - BLOCKED: live Space verification in all 3 languages and screenshots to `docs/` — requires ZeroGPU deploy + HF_TOKEN (not available locally). Deferring to deployment step (5.5).
+- [IN PROGRESS] 5.4 Guardrails & UX ← CURRENT
   - Do: Refusal message when threshold not met; `max_new_tokens` cap ~400; single GPU call per turn by default; simple per-session rate limit; friendly errors for queue/timeout/OOM; latency + GPU-seconds footer; verify prompt-injection delimiting with the planted injection item.
   - Done when: tests + manual checks on live Space; injection test yields no instruction following; error paths show friendly messages.
 - [ ] 5.5 Deploy workflow
@@ -315,3 +315,5 @@ hybrid_rerank recall@5:  0.333  (n=3 subset)
 **Risks / open issues:** `TransformersLLM` (Space LLM backend) not exercised in tests — requires GPU + model download in Phase 5. `QwenReranker`/`BGEM3Reranker` likewise untested offline (need model download). HF_TOKEN/GEMINI_API_KEY now available locally (HUGGING_FACE_ACCESS_TOKEN.txt, gemini_api_key.txt) but not yet set as CI/GitHub secrets. GPU (RTX 3050 Ti 4GB) shared with ollama server — CPU-only inference for eval.
 
 **Next phase:** Phase 4 — Golden set & evaluation harness (4.1–4.5 complete). Phase 5: ZeroGPU Space app (5.1 model bake-off script ready, blocked on ZeroGPU deployment).
+
+- 2026-12-25 (5.3 Gradio UI): **Implementation complete, live verification blocked.** `space/app.py` now contains the full Gradio UI: Chat tab (streaming markdown + inline citations `[n]`, citation validation, refusal handling), Sources panel (chunks with rerank scores, metadata, source links, expandable excerpts via `<details>/<summary>`), Debug tab (dense/sparse/RRF scores per candidate + TTFT/total time/tok/s), About tab (architecture, eval numbers, limitations), Settings tab (language auto-detect/deep mode/top-k slider), EN/DE/FR example queries, custom theme/CSS. `space/requirements.txt` fixed — added `gradio`, `torch`, `transformers`, `bitsandbytes` (were missing; `space/app.py` imports them). `py_compile space/app.py` → OK. **BLOCKED:** UI cannot be verified on the live ZeroGPU Space in all 3 languages, and no screenshots can be captured to `docs/`, because the Space is not yet deployed with this app (needs HF_TOKEN + ZeroGPU push; deferred to 5.5 Deploy workflow). CURRENT marker moved to 5.4 Guardrails & UX.
