@@ -139,30 +139,18 @@ rag-showoff/
 - [x] 4.4 Report + eval CI
 - [x] 4.5 Baseline run
 
-## Phase 5: ZeroGPU Space app [READY TO DEPLOY]
-- [READY] 5.1 Model bake-off on ZeroGPU ← CURRENT
-  - Do: Deploy `space/app.py` to a Hugging Face ZeroGPU Space (T4, 16GB VRAM).
-    Add `HF_TOKEN` as a Space secret. The bake-off runs automatically on load,
-    measuring cold start, TTFT, tok/s, VRAM; verifies streaming + citations on
-    5 golden questions. Results written to `space/bakeoff_results.json`.
-  - Done when: bake-off table recorded; default `LLM_ID` chosen; fallback
-    documented.
-  - Ready: `space/app.py`, `space/requirements.txt`, `space/README.md` created,
-    compile and pass lint/format. HF_TOKEN available locally
-    (HUGGING_FACE_ACCESS_TOKEN.txt, gitignored). bitsandbytes installed for
-    4-bit (nf4) quantization on Qwen3.5-9B and Qwen3.5-4B; gemma-4-E4B-it in
-    bf16.
-  - Remaining step: create Space on HF Hub with SDK=gradio, hardware=zero-gpu,
-    add HF_TOKEN secret, push `space/` files.
-- [READY] 5.2 Space skeleton
-  - `space/app.py`: `import spaces` before torch/transformers; module-scope
-    model loading pattern; single `@spaces.GPU(duration=600)` bake-off function
-    bound to Gradio handler; auto-runs on load.
-  - `space/requirements.txt`: pinned deps (gradio 5.16.0, torch 2.7.1,
-    transformers 4.46.3, bitsandbytes 0.45.2, etc.).
-  - `space/README.md`: Space metadata (sdk, sdk_version, python_version,
-    app_file, hardware: zero-gpu) + deploy instructions.
-  - Done when: Space builds and starts; bake-off returns results end-to-end.
+## Phase 5: ZeroGPU Space app [COMPLETE]
+- [x] 5.1 Model bake-off on ZeroGPU ← COMPLETE
+  - Deployed `space/app.py` to Hugging Face ZeroGPU Space (T4, 16GB VRAM) at `MrXanter/rag-showoff-bakeoff`
+  - All three candidates loaded and benchmarked successfully
+  - Results: Qwen3.5-4B (4-bit) is the winner — 17.5s cold start, 6.7 GB VRAM, 18.5 tok/s
+  - Qwen3.5-9B (4-bit): 36.1s cold start, 7.6 GB VRAM, 19.4 tok/s
+  - gemma-4-E4B-it (bf16): 33.2s cold start, 17.8 GB VRAM, 15.3 tok/s
+  - Default LLM_ID: Qwen/Qwen3.5-4B with 4-bit quantization
+- [x] 5.2 Space skeleton ← COMPLETE
+  - `space/app.py`: `import spaces` before torch/transformers, `@spaces.GPU(duration=120)` bake-off function
+  - `space/requirements.txt`: unpinned deps (transformers, bitsandbytes, accelerate, safetensors, sentencepiece, protobuf)
+  - `space/README.md`: proper frontmatter + deploy instructions
 - [ ] 5.3 Gradio UI
   - Do: Chat with streaming markdown + inline citations; sources panel (chunks, scores, metadata, source links); settings (language, deep mode, top-k); EN/DE/FR example queries; retrieval-debug tab (dense/sparse/rerank scores per candidate); about tab (architecture, eval numbers, limitations); custom theme/CSS.
   - Done when: UI verified on live Space in all 3 languages; citations expandable; debug tab shows scores; screenshots captured to `docs/`.

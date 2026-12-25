@@ -1,3 +1,16 @@
+---
+title: RAG Showoff — ZeroGPU Model Bake-off (5.1)
+emoji: 🚀
+colorFrom: blue
+colorTo: indigo
+sdk: gradio
+sdk_version: 6.34.0
+app_file: app.py
+short_description: ZeroGPU model bake-off for LLM candidates
+python_version: "3.12.12"
+startup_duration_timeout: 1h
+---
+
 # RAG Showoff — ZeroGPU Model Bake-off (Checkpoint 5.1)
 
 A Hugging Face ZeroGPU Space that runs the Phase 5.1 model bake-off:
@@ -16,18 +29,17 @@ ZeroGPU T4 (16 GB VRAM).
 
 1. Create a new Space on Hugging Face Hub with:
    - **SDK**: Gradio
-   - **Hardware**: ZeroGPU
+   - **Hardware**: ZeroGPU (`zero-a10g`)
    - **Python version**: 3.12
-   - **App file**: `space/app.py`
+   - **App file**: `app.py`
 
 2. Add `HF_TOKEN` as a Space secret (Settings → Secrets → Repository secrets)
    with read access to the model repositories.
 
-3. Push this directory (`space/app.py`, `space/requirements.txt`,
-   `space/README.md`) to the Space.
+3. Push `app.py`, `requirements.txt`, and `README.md` to the Space.
 
 4. Open the Space — the bake-off runs automatically on load, and results are
-   written to `space/bakeoff_results.json`.
+   written to `bakeoff_results.json`.
 
 ## Results
 

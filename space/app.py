@@ -27,8 +27,6 @@ SPACES_AVAILABLE = spaces is not None
 import torch  # noqa: E402
 from transformers import (  # noqa: E402
     AutoModelForCausalLM,
-    AutoModelForImageTextToText,
-    AutoProcessor,
     AutoTokenizer,
     BitsAndBytesConfig,
     TextIteratorStreamer,
@@ -48,14 +46,14 @@ BNB_4BIT_CONFIG = BitsAndBytesConfig(
 CANDIDATES: list[dict[str, Any]] = [
     {
         "model_id": "Qwen/Qwen3.5-9B",
-        "loader": "automodel_for_image_text_to_text",
+        "loader": "automodel_for_causal_lm",
         "dtype": torch.bfloat16,
         "attn_implementation": "sdpa",
         "use_quantization": True,
     },
     {
         "model_id": "Qwen/Qwen3.5-4B",
-        "loader": "automodel_for_image_text_to_text",
+        "loader": "automodel_for_causal_lm",
         "dtype": torch.bfloat16,
         "attn_implementation": "sdpa",
         "use_quantization": True,
@@ -64,7 +62,7 @@ CANDIDATES: list[dict[str, Any]] = [
         "model_id": "google/gemma-4-E4B-it",
         "loader": "automodel_for_causal_lm",
         "dtype": torch.bfloat16,
-        "attn_implementation": "sdpa",
+        "attn_implementation": "eager",
         "use_quantization": False,
     },
 ]
@@ -186,7 +184,7 @@ def stream_generate(
 
 if SPACES_AVAILABLE:
 
-    @spaces.GPU(duration=600)
+    @spaces.GPU(duration=120)
     def run_bakeoff() -> str:
         """Load each candidate model, measure cold start / TTFT / tok/s / VRAM,
         run 5 golden questions, write space/bakeoff_results.json, return a
@@ -227,50 +225,30 @@ if SPACES_AVAILABLE:
             load_start = time.perf_counter()
 
             try:
-                if loader == "automodel_for_image_text_to_text":
-                    processor = AutoProcessor.from_pretrained(
-                        model_id,
-                        revision=revision,
-                        trust_remote_code=True,
-                        token=token,
-                    )
-                    load_kwargs: dict[str, Any] = dict(
-                        revision=revision,
-                        trust_remote_code=True,
-                        attn_implementation=attn,
-                        device_map="auto",
-                        token=token,
-                    )
-                    if use_quant:
-                        load_kwargs["quantization_config"] = BNB_4BIT_CONFIG
-                    else:
-                        load_kwargs["torch_dtype"] = dtype
-                    model = AutoModelForImageTextToText.from_pretrained(model_id, **load_kwargs)
-                    tokenizer = processor.tokenizer
+                tokenizer = AutoTokenizer.from_pretrained(
+                    model_id,
+                    revision=revision,
+                    trust_remote_code=True,
+                    token=token,
+                )
+                load_kwargs = dict(
+                    revision=revision,
+                    trust_remote_code=True,
+                    attn_implementation=attn,
+                    device_map="auto",
+                    token=token,
+                )
+                if use_quant:
+                    load_kwargs["quantization_config"] = BNB_4BIT_CONFIG
                 else:
-                    tokenizer = AutoTokenizer.from_pretrained(
-                        model_id,
-                        revision=revision,
-                        trust_remote_code=True,
-                        token=token,
-                    )
-                    load_kwargs = dict(
-                        revision=revision,
-                        trust_remote_code=True,
-                        attn_implementation=attn,
-                        device_map="auto",
-                        token=token,
-                    )
-                    if use_quant:
-                        load_kwargs["quantization_config"] = BNB_4BIT_CONFIG
-                    else:
-                        load_kwargs["torch_dtype"] = dtype
-                    model = AutoModelForCausalLM.from_pretrained(model_id, **load_kwargs)
+                    load_kwargs["torch_dtype"] = dtype
+                model = AutoModelForCausalLM.from_pretrained(model_id, **load_kwargs)
 
                 model.eval()
 
             except Exception as exc:
                 result["error"] = str(exc)
+                print(f"ERROR loading {model_id}: {exc}")
                 results.append(result)
                 continue
 
