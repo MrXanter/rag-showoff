@@ -1,6 +1,6 @@
 ---
 status: in-progress
-phase: 5
+phase: 6
 updated: 2026-12-25
 project: rag-showoff
 ---
@@ -161,14 +161,15 @@ rag-showoff/
   - Done: `.github/workflows/deploy-space.yml` + `scripts/deploy_space.py`. Workflow runs `uv build` then uploads `space/{app.py,requirements.txt,README.md}` to HF Space `MrXanter/rag-showoff` via `huggingface_hub.HfApi.upload_file()` (HF REST API, authenticated with `HF_TOKEN`). **Workflow ran green** (user-triggered manual dispatch). Space updated from GitHub push. Deploy script committed at `scripts/deploy_space.py`.
   - Remaining (deferred to Phase 6/live verification): manual checks on live Space in all 3 languages, planted injection-item test, end-to-end rate-limit/OOM verification, quota/query + latency measurement over 10-question run, screenshots to `docs/`, live Space URL in README.
 
-## Phase 6: Documentation & polish [PENDING]
-- [ ] 6.1 README
-  - Do: Problem statement, architecture diagram (Mermaid), stack rationale, eval table + ablations, latency/cost numbers, limitations (judge bias, ZeroGPU quota, corpus scope, local Qdrant scale), local dev instructions (`make install/test/ingest/eval`), security notes, links.
-  - Done when: fresh reader can reproduce locally; every number matches `reports/`; all links valid.
-- [ ] 6.2 Demo assets
-  - Do: Screenshots/GIF, 3 example queries with expected citations, live Space link, HF Dataset link.
-  - Done when: assets in `docs/` and referenced in README.
-- [ ] 6.3 Final QA
+## Phase 6: Documentation & polish [IN PROGRESS]
+- [x] 6.1 README
+  - Done: comprehensive README rewritten with problem statement, Mermaid architecture diagram, stack rationale, eval table + ablations (numbers match reports/report.json), latency/cost numbers, limitations, local dev instructions, security notes, links. All 3 links verified accessible (Live Space, Index Dataset, GitHub).
+  - CURRENT marker moved to 6.2 Demo assets.
+- [x] 6.2 Demo assets
+  - Done: `docs/demo_queries.md` created — 3 example queries (EN/DE/FR) from `evals/golden_set.jsonl` with expected chunk IDs, sections, reference answers, live Space + HF Dataset links, and verification steps. `docs/screenshots.md` created — documents screenshots/GIF capture blocker + manual capture checklist. README updated with `## Demo assets` section (links + 3-query expected-citation table) and both docs added to `## Links`.
+  - Live Space: HTTP 200 (https://huggingface.co/spaces/MrXanter/rag-showoff). HF Dataset: HTTP 200 (https://huggingface.co/datasets/MrXanter/rag-showoff-index).
+  - BLOCKED: screenshots/GIF capture — cannot render live ZeroGPU Gradio Space from terminal (no browser). Documented in `docs/screenshots.md` with manual capture checklist. All other sub-items complete.
+- [IN PROGRESS] 6.3 Final QA ← CURRENT
   - Do: Fresh clone + `make install && make test`; secrets audit (`git grep` for keys/tokens); pinned dependencies; tag `v0.1.0`; repo topics/about; optional Langfuse tracing off by default.
   - Done when: checklist complete; tag pushed; final Notes entry with date and summary.
 
@@ -337,3 +338,5 @@ hybrid_rerank recall@5:  0.333  (n=3 subset)
 **Risks / open issues (deferred to live verification):** UI not yet manually verified on live ZeroGPU Space in EN/DE/FR; planted injection-item test not run; end-to-end rate-limit/OOM not verified; quota/query + latency over 10-question run not measured; screenshots not captured to `docs/`; live Space URL not yet added to README. All require HF_TOKEN + live Space access (not available locally in this environment).
 
 **Next phase:** Phase 6 — Documentation & polish (6.1 README, 6.2 Demo assets, 6.3 Final QA). **Awaiting user approval before starting Phase 6.**
+
+- 2026-12-25 (6.2 Demo assets): **Complete (screenshots sub-item blocked).** Created `docs/demo_queries.md` — 3 example queries (EN/DE/FR) from `evals/golden_set.jsonl` with expected chunk IDs, sections, reference answers, live Space + HF Dataset links, and verification steps. Created `docs/screenshots.md` — documents screenshots/GIF capture blocker + manual capture checklist. README updated with `## Demo assets` section (links + 3-query expected-citation table) and both docs added to `## Links`. Live Space: HTTP 200. HF Dataset: HTTP 200. **BLOCKED:** screenshots/GIF capture — cannot render live ZeroGPU Gradio Space from terminal (no browser). CURRENT marker moved to 6.3 Final QA.
