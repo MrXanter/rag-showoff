@@ -35,6 +35,7 @@ import re
 import threading
 import time
 import uuid
+from collections import defaultdict
 from collections.abc import Iterator
 from typing import Any
 
@@ -129,6 +130,49 @@ _llm_tokenizer: AutoTokenizer | None = None
 _reranker_model: AutoModelForCausalLM | None = None
 _reranker_tokenizer: AutoTokenizer | None = None
 _gpu_models_loaded: bool = False
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Guardrails state (per-session rate limit + GPU-seconds tracking)
+# ──────────────────────────────────────────────────────────────────────────────
+_request_times: dict[str, list[float]] = defaultdict(list)
+RATE_LIMIT_WINDOW = 60.0  # seconds
+RATE_LIMIT_MAX = 12       # requests per window per session
+_gpu_seconds_used: float = 0.0  # wall-clock GPU time accrued this boot
+
+
+def _check_rate_limit(session_id: str) -> tuple[bool, str]:
+    """Simple per-session rate limit. Returns (allowed, message)."""
+    now = time.time()
+    window_start = now - RATE_LIMIT_WINDOW
+    times = [t for t in _request_times[session_id] if t > window_start]
+    _request_times[session_id] = times
+    if len(times) >= RATE_LIMIT_MAX:
+        return False, (
+            f"Rate limit reached ({RATE_LIMIT_MAX} questions per {int(RATE_LIMIT_WINDOW)}s). "
+            "Please wait a moment before asking again."
+        )
+    times.append(now)
+    return True, ""
+
+
+def _track_gpu_seconds(seconds: float) -> None:
+    """Accrue wall-clock GPU time (approximation of GPU-seconds used)."""
+    global _gpu_seconds_used
+    _gpu_seconds_used += seconds
+
+
+def _gpu_seconds_footer() -> str:
+    return f"**GPU-seconds used this session:** {_gpu_seconds_used:.1f}s"
+
+
+def _friendly_error(message: str) -> tuple[str, str, str, str]:
+    """Return a friendly error tuple for the four stream_outputs."""
+    return (
+        f"❌ {message}",
+        "_Sources unavailable due to an error._",
+        "_Debug unavailable due to an error._",
+        "error",
+    )
 
 
 def _point_id_for(chunk_id: str) -> str:
@@ -741,10 +785,13 @@ def stream_answer(
         return
 
     # 2. Rerank (GPU)
+    gpu_t0 = time.perf_counter()
     load_gpu_models()
+    _track_gpu_seconds(time.perf_counter() - gpu_t0)
     kept_docs, kept_scores, top_score = _rerank(
         question, docs, top_n=top_k, threshold=REFUSAL_THRESHOLD
     )
+    _track_gpu_seconds(time.perf_counter() - gpu_t0)
     debug["reranked_count"] = len(kept_docs)
     debug["top_score"] = top_score
     debug["kept_scores"] = kept_scores
@@ -837,6 +884,7 @@ def stream_answer(
         return
 
     total_time = time.perf_counter() - start
+    _track_gpu_seconds(total_time - ttft if ttft else total_time)
     ttft = first_token_time - start if first_token_time else 0.0
     gen_time = total_time - ttft
     num_tokens = len(_llm_tokenizer(full_text).input_ids) if full_text else 0
@@ -846,10 +894,16 @@ def stream_answer(
     debug["total_time"] = round(total_time, 4)
     debug["num_tokens"] = num_tokens
     debug["tok_s"] = round(tok_s, 2)
+    debug["gpu_seconds"] = round(_gpu_seconds_used, 2)
 
     sources_md = _sources_markdown(kept_docs, kept_scores)
     debug_md = _debug_markdown(
-        debug, ttft=ttft, total_time=total_time, num_tokens=num_tokens, tok_s=tok_s
+        debug,
+        ttft=ttft,
+        total_time=total_time,
+        num_tokens=num_tokens,
+        tok_s=tok_s,
+        gpu_seconds=_gpu_seconds_used,
     )
 
     yield (
@@ -903,6 +957,7 @@ def _debug_markdown(
     total_time: float | None = None,
     num_tokens: int | None = None,
     tok_s: float | None = None,
+    gpu_seconds: float | None = None,
 ) -> str:
     lines = ["# Debug", ""]
     lines.append(f"- **Retrieved:** {debug.get('retrieved_count', '-')}")
@@ -917,6 +972,8 @@ def _debug_markdown(
         lines.append(f"- **Tokens:** {num_tokens}")
     if tok_s is not None:
         lines.append(f"- **Tok/s:** {tok_s:.2f}")
+    if gpu_seconds is not None:
+        lines.append(f"- **GPU-seconds used:** {gpu_seconds:.1f}s")
     if debug.get("kept_scores"):
         lines.append("- **Kept scores:** " + ", ".join(f"{s:.4f}" for s in debug["kept_scores"]))
     return "\n".join(lines)
@@ -1115,9 +1172,24 @@ def build_ui() -> gr.Blocks:
             lang: str,
             deep_mode: bool,
             top_k: int,
+            request: gr.Request | None = None,
         ):
             if not message or not message.strip():
                 return history, "", "", "", "", ""
+
+            # Per-session rate limit
+            session_id = request.session_hash if request is not None else "local"
+            allowed, rate_msg = _check_rate_limit(session_id)
+            if not allowed:
+                yield (
+                    history,
+                    rate_msg,
+                    "_Rate limited._",
+                    "_Rate limited._",
+                    "error",
+                    "",
+                )
+                return
 
             history = [*history, {"role": "user", "content": message}]
             yield history, "", "", "", "", ""
@@ -1125,11 +1197,41 @@ def build_ui() -> gr.Blocks:
             # Resolve language
             resolved_lang = None if lang == "auto" else lang
 
-            # Stream the RAG pipeline
-            for answer_md, sources_md, debug_md, status in stream_answer(
-                message, resolved_lang, deep_mode, int(top_k)
-            ):
-                # Append assistant message with streaming answer
+            # Stream the RAG pipeline with friendly error handling
+            try:
+                for answer_md, sources_md, debug_md, status in stream_answer(
+                    message, resolved_lang, deep_mode, int(top_k)
+                ):
+                    # Append assistant message with streaming answer
+                    yield (
+                        [*history, {"role": "assistant", "content": answer_md}],
+                        sources_md,
+                        sources_md,
+                        debug_md,
+                        status,
+                        "",
+                    )
+            except Exception as exc:  # noqa: BLE001 — friendly UX fallback
+                logger.exception("RAG pipeline error for session %s", session_id)
+                err_msg = str(exc).strip() or exc.__class__.__name__
+                if "out of memory" in err_msg.lower() or "oom" in err_msg.lower():
+                    err_msg = (
+                        "The model ran out of GPU memory. "
+                        "Try a shorter question or lower top-k, then try again."
+                    )
+                elif "timeout" in err_msg.lower() or "deadline" in err_msg.lower():
+                    err_msg = (
+                        "The request timed out. "
+                        "Please try again with a simpler question."
+                    )
+                elif "queue" in err_msg.lower():
+                    err_msg = (
+                        "The Space is busy. "
+                        "Please wait a moment and try again."
+                    )
+                else:
+                    err_msg = f"An error occurred: {err_msg}"
+                answer_md, sources_md, debug_md, status = _friendly_error(err_msg)
                 yield (
                     [*history, {"role": "assistant", "content": answer_md}],
                     sources_md,
