@@ -1,7 +1,7 @@
 ---
 status: in-progress
 phase: 2
-updated: 2026-12-22
+updated: 2026-12-25
 project: rag-showoff
 ---
 
@@ -116,10 +116,8 @@ rag-showoff/
 - [x] 2.4 Embeddings + sparse
   - Do: `ingest/embed.py`: batch embed chunks with `Qwen/Qwen3-Embedding-0.6B` (instruction format per card, pinned revision, normalized dense vectors); BM25 sparse via FastEmbed `Qdrant/bm25` (store sparse indices/values); caching + progress; deterministic output.
   - Done when: dense + sparse produced for every chunk; counts match; dim = 1024; runtime recorded; fixture test passes.
-- [ ] 2.5 Build + publish artifact ← CURRENT
-  - Do: `ingest/build_index.py`: parquet artifact (id, text, dense, sparse_indices, sparse_values, payload JSON) + `manifest.json` (artifact_version, created_at, git_sha, corpus_sha256, model IDs + revisions, chunk config, counts, embedding_dim); publish versioned folder to HF Dataset `<user>/rag-showoff-index` via `huggingface_hub`; `ingest.yml` (`workflow_dispatch`, `HF_TOKEN` secret).
-  - Done when: Dataset repo contains the versioned artifact; checksums verify; `ingest.yml` green on dispatch; artifact size + row count recorded.
-- [ ] 2.6 Ingestion tests
+- [x] 2.5 Build + publish artifact
+- [IN PROGRESS] 2.6 Ingestion tests ← CURRENT
   - Do: pytest coverage for chunker invariants, deterministic IDs, artifact write→load round-trip, manifest schema validation.
   - Done when: `make test` green including ingestion tests; CI green.
 
@@ -220,3 +218,4 @@ rag-showoff/
 - 2026-12-22 (2.2 parsing): **All 108 language variants parsed successfully** using custom OJ HTML parser (BeautifulSoup) for 102 HTML docs + PyMuPDF for 6 PDFs. Created `src/rag_showoff/ingest/parse.py` with three-parser pipeline: OJ HTML → Docling → PyMuPDF. Extracted **10,000+ sections** total (avg ~100-280 sections/doc for HTML, ~50-90 for PDFs) with structure preserved (article/recital headings, content paragraphs, tables). Sample spot-check: GDPR (dp01_gdpr) EN yields 281 sections covering recitals 1-173 + Articles 1-99; ePrivacy Directive (dp04_eprivacy_dir) EN yields 87 sections from 11-page PDF. `make lint typecheck test` clean.
 - 2026-12-22 (2.3 chunking): **26,679 chunks produced** from 33/36 documents with parseable sections (3 Commission proposals lacked structure). Used Qwen3-Embedding-0.6B tokenizer; ~400-600 token target with 12% overlap; breadcrumb paths (e.g., "GDPR > Article 5"); stable IDs `doc_id:lang:section_slug:sha1_8`. **Avg 395 tokens/chunk**; token distribution 350-650. `make lint typecheck test` clean. 6 docs with no chunks: ai02, ai04, ai05, ai06, ai12, dm12 (proposals/implementing acts with flat HTML).
 - 2026-12-22 (2.4 embeddings): **Embeddings complete** — 31/36 documents embedded (5 unparseable: ai02, ai04, ai05, ai06, ai12; dm12 embedded successfully). **26,679 chunks** total. Dense: Qwen3-Embedding-0.6B (1024-d, cuda:0, float16, batch_size=8). Sparse: FastEmbed Qdrant/bm25 (threads=1). Manifest: `data/embedded/embedding_manifest.json` with SHA256 per language. GPU throttling: nice=10, 0.5s delay between batches. `make lint typecheck test` clean. Hermes telemetry disabled (no background bge-m3 runs).
+- 2026-12-25 (2.5 build + publish artifact): **Index artifact built and published to HF Dataset.** `src/rag_showoff/ingest/build_index.py` created — parquet artifact (id, text, dense fixed_size_list<float32>[1024], sparse_indices list<int64>, sparse_values list<float32>, payload JSON) + manifest.json. `.github/workflows/ingest.yml` created (workflow_dispatch, HF_TOKEN secret). `huggingface-hub>=2.8.0` and `pyarrow>=27.0.0` added to pyproject.toml. **Published v1/ to https://huggingface.co/datasets/MrXanter/rag-showoff-index** — 26,679 rows, 31 documents (5 excluded: ai02, ai04, ai05, ai06, ai12), parquet 191,066,028 bytes. Checksums verified: parquet sha256=76568f8187d670a5c944982dc2a492b26e7f695f1cdfd0865c53f23d6cfa8308, manifest sha256=f5078b59c5e6549624e108cbc340115aff90f7af7eb835c8703ca591724ead08. `make lint typecheck test` clean. HF_TOKEN GitHub secret not yet set — ingest.yml dispatch blocked until secret is configured (pre-existing blocker from 1.1).

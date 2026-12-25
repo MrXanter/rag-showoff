@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 gemini_api_key.txt
+embed_direct.py
 HERMES_GOAL.md
 BLOCKERS_TODO.md
 
@@ -20,8 +21,13 @@ htmlcov/
 # Data (large / reproducible artifacts)
 data/raw/
 data/parsed/
+data/chunked/
+data/embedded/
 
 # OS / editors
 .DS_Store
 .idea/
 .vscode/
+
+# Built index artifacts
+data/index/
