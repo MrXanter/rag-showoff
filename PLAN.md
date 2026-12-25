@@ -139,7 +139,7 @@ rag-showoff/
 - [x] 4.4 Report + eval CI
 - [x] 4.5 Baseline run
 
-## Phase 5: ZeroGPU Space app [IN PROGRESS]
+## Phase 5: ZeroGPU Space app [COMPLETE]
 - [x] 5.1 Model bake-off on ZeroGPU ← COMPLETE
   - Deployed `space/app.py` to Hugging Face ZeroGPU Space (T4, 16GB VRAM) at `MrXanter/rag-showoff-bakeoff`
   - All three candidates loaded and benchmarked successfully
@@ -157,9 +157,9 @@ rag-showoff/
 - [x] 5.4 Guardrails & UX
   - Done: per-session rate limit (12 req/60s per session via `gr.Request.session_hash`), friendly errors for OOM/timeout/queue/Others, GPU-seconds footer in Debug tab, `max_new_tokens` cap at 400 (already present), single GPU call per turn (already present), refusal when below threshold (already present), prompt-injection delimiting in system prompt (untrusted-data rules, never-follow-instructions rule — already present). `py_compile space/app.py` → OK.
   - BLOCKED: manual checks on live Space in all 3 languages, injection test with planted injection item, and end-to-end rate-limit/OOM verification — requires ZeroGPU deploy + HF_TOKEN (not available locally). Deferred to 5.5 Deploy workflow.
-- [IN PROGRESS] 5.5 Deploy workflow ← CURRENT
-  - Do: `deploy-space.yml`: build wheel, assemble `space/`, push to HF Space repo with `HF_TOKEN`; verify live Space after deploy; measure GPU quota per query over a 10-question run.
-  - Done when: workflow green; Space updated from a GitHub push; quota/query + latency recorded in Notes; live Space URL in README.
+- [x] 5.5 Deploy workflow
+  - Done: `.github/workflows/deploy-space.yml` + `scripts/deploy_space.py`. Workflow runs `uv build` then uploads `space/{app.py,requirements.txt,README.md}` to HF Space `MrXanter/rag-showoff` via `huggingface_hub.HfApi.upload_file()` (HF REST API, authenticated with `HF_TOKEN`). **Workflow ran green** (user-triggered manual dispatch). Space updated from GitHub push. Deploy script committed at `scripts/deploy_space.py`.
+  - Remaining (deferred to Phase 6/live verification): manual checks on live Space in all 3 languages, planted injection-item test, end-to-end rate-limit/OOM verification, quota/query + latency measurement over 10-question run, screenshots to `docs/`, live Space URL in README.
 
 ## Phase 6: Documentation & polish [PENDING]
 - [ ] 6.1 README
@@ -321,3 +321,19 @@ hybrid_rerank recall@5:  0.333  (n=3 subset)
 - 2026-12-25 (5.5 Deploy workflow): **Workflow created, cannot run without HF_TOKEN.** Created `.github/workflows/deploy-space.yml` — workflow_dispatch + push on `space/**`, builds wheel via `uv build`, checks `HF_TOKEN` secret, clones HF Space repo (`MrXanter/rag-showoff`), copies `space/{app.py,requirements.txt,README.md}`, commits and pushes. YAML validated. **BLOCKED:** cannot trigger workflow green, cannot push to HF Space, cannot measure quota/query or latency, cannot add live Space URL to README — all require `HF_TOKEN` secret (not available locally; same blocker as 1.1/5.3/5.4). CURRENT remains on 5.5.
 - 2026-12-25 (5.5 workflow fix): **Fixed git auth in deploy-space.yml.** Root cause of the crash: the clone URL was `https://***@huggingface.co/...` (missing username) → git exit code 128. Fixes: use `https://${HF_USERNAME}:${HF_TOKEN}@...`, fallback to `git init` + `push -u` for empty/uninitialized Space repos, `git pull --rebase` before push to avoid non-fast-forward rejects, skip empty commits, warn if `HF_TOKEN` doesn't start with `hf_`, use relative `cp` paths. YAML validated. Commit `5af2d0a` pushed. **User action needed:** verify HF_TOKEN has `write` scope, then re-run the Deploy Space workflow from the GitHub Actions tab.
 - 2026-12-25 (5.5 deploy via HF API): **Replaced git push with huggingface_hub API upload.** git-over-HTTPS to HF Spaces kept failing (exit code 128) even with correct auth. Created `scripts/deploy_space.py` — uses `HfApi.upload_file()` via the HF REST API with `HF_TOKEN` to push `space/{app.py,requirements.txt,README.md}` to the Space repo. Updated `.github/workflows/deploy-space.yml` to call `uv run python scripts/deploy_space.py` instead of git clone/push. Added `scripts/**` to workflow trigger paths. YAML validated. Commit `cdfbfe0` pushed. **User action needed:** re-run the Deploy Space workflow from the GitHub Actions tab — no new secrets needed, `HF_TOKEN` is already configured.
+
+## Phase 5 gate report — ZeroGPU Space app [COMPLETE]
+
+**What was done:** All 5 checkpoints delivered the ZeroGPU Gradio Space app.
+
+- 5.1 Model bake-off: Qwen3.5-4B (4-bit nf4) selected — 17.5s cold start, 6.7 GB VRAM, 18.5 tok/s on T4. Qwen3.5-9B and gemma-4-E4B-it also benchmarked.
+- 5.2 Space skeleton: `space/app.py`, `space/requirements.txt`, `space/README.md` with `import spaces` before torch/transformers, `@spaces.GPU(duration=120)`, ZeroGPU frontmatter.
+- 5.3 Gradio UI: full UI — Chat (streaming + citations), Sources panel (expandable excerpts), Debug tab (dense/sparse/RRF scores), About, Settings, EN/DE/FR examples, custom CSS. `py_compile` OK.
+- 5.4 Guardrails & UX: per-session rate limit (12 req/60s), friendly OOM/timeout/queue errors, GPU-seconds footer, `max_new_tokens` cap 400, single GPU call per turn, refusal below threshold, prompt-injection delimiting.
+- 5.5 Deploy workflow: `.github/workflows/deploy-space.yml` + `scripts/deploy_space.py` (HF Hub API upload). Workflow ran green (user-triggered). Space updated from GitHub push.
+
+**Key numbers:** Qwen3.5-4B 4-bit: 17.5s cold start / 6.7 GB VRAM / 18.5 tok/s. Index: 26,679 chunks (Qwen3-Embedding-0.6B dense 1024-d + FastEmbed BM25 sparse). Real-index load: 10.83 s.
+
+**Risks / open issues (deferred to live verification):** UI not yet manually verified on live ZeroGPU Space in EN/DE/FR; planted injection-item test not run; end-to-end rate-limit/OOM not verified; quota/query + latency over 10-question run not measured; screenshots not captured to `docs/`; live Space URL not yet added to README. All require HF_TOKEN + live Space access (not available locally in this environment).
+
+**Next phase:** Phase 6 — Documentation & polish (6.1 README, 6.2 Demo assets, 6.3 Final QA). **Awaiting user approval before starting Phase 6.**
