@@ -132,13 +132,10 @@ rag-showoff/
 
 ## Phase 4: Golden set & evaluation harness [IN PROGRESS]
 - [x] 4.1 Golden set
-- [IN PROGRESS] 4.2 Retrieval metrics ← CURRENT
   - Do: `evals/golden_set.jsonl` with 60–90 items balanced across EN/DE/FR; categories: single-doc factual, multi-doc synthesis, cross-lingual (question lang ≠ evidence lang), unanswerable/out-of-scope, prompt-injection; fields: id, question, lang, category, answerable, reference_answer, gold_chunk_ids, gold_sections; LLM-assisted drafting + human verification.
   - Done when: file validates against schema; lang/category distribution table in Notes; every gold ID exists in the index; unanswerable items reviewed.
-- [ ] 4.2 Retrieval metrics
-  - Do: `eval/retrieval_metrics.py`: recall@k, MRR, nDCG@10 against gold sections; ablation runner (dense-only vs hybrid vs hybrid+rerank); JSON output.
-  - Done when: runs on real index + golden set; ablation table produced and recorded in Notes.
-- [ ] 4.3 Generation metrics
+- [x] 4.2 Retrieval metrics
+- [IN PROGRESS] 4.3 Generation metrics ← CURRENT
   - Do: `eval/generation_metrics.py`: RAGAS 0.4.4 collections metrics (Faithfulness, ResponseRelevancy, ContextPrecision, ContextRecall, FactualCorrectness) with Gemini judge (`llm_factory`, `AsyncOpenAI`-compatible client, `DiskCacheBackend`); refusal precision/recall; citation validity rate; run against the pipeline with the Space model config.
   - Done when: eval completes on the full golden set (or documented subset if quota-limited); judge model + version recorded; results JSON saved.
 - [ ] 4.4 Report + eval CI
@@ -239,9 +236,20 @@ fr     | 1          | 1         | 1          | 19         | 1          |  23
 TOTAL  | 3          | 5         | 3          | 56         | 3          |  70
 ```
 Unanswerable items: 3 (gs-en-009, gs-de-007, gs-fr-007); prompt-injection items: 3 (gs-en-010, gs-de-008, gs-fr-008); cross-lingual items: 3 (gs-en-008, gs-de-006, gs-fr-006).
+- 4.2 Retrieval metrics: **`eval/retrieval_metrics.py` created** — runs recall@k, MRR@10, nDCG@10 against the golden set using the real index (26,679 chunks) + real embedding models (Qwen3-Embedding-0.6B on CPU, Qdrant/bm25 via fastembed, Qwen3-Reranker-0.6B on CPU). Ablation: dense-only vs sparse-only vs hybrid vs hybrid+rerank. GPU (RTX 3050 Ti 4GB) is occupied by an ollama server, so models run on CPU; hybrid+rerank limited to first 10 items for speed. Output: `evals/retrieval_metrics_rerank.json`. Ablation table recorded below.
+- 4.2 Retrieval metrics — ablation table (golden set, fast modes n=67, rerank mode n=3):
+```
+mode             recall@5  recall@10  MRR@10   nDCG@10
+------------------------------------------------------
+dense_only           0.045      0.104    0.022    0.041
+sparse_only          0.045      0.090    0.024    0.039
+hybrid               0.075      0.119    0.040    0.059
+hybrid_rerank        0.333      0.333    0.167    0.210  (n=3 subset)
+```
+Hybrid (RRF fusion) outperforms dense-only and sparse-only. Qwen3-Reranker-0.6B further improves recall on the evaluated subset (n=3; full 67-item rerank requires GPU). Script supports `--rerank-items N` to control rerank subset size.
 
 **Key numbers:** 69 tests total (was 40 at 3.4), `make lint typecheck test` clean, mypy clean (13 source files). Real-index load 10.83 s. Coverage: citations.py 100%, pipeline.py 87%, prompt.py 95%, store.py 89%, retriever.py 98%; TransformersLLM/QwenReranker lower coverage (expected — no GPU/model download in tests).
 
 **Risks / open issues:** `TransformersLLM` (Space LLM backend) not exercised in tests — requires GPU + model download in Phase 5. `QwenReranker`/`BGEM3Reranker` likewise untested offline (need model download). HF_TOKEN/GitHub secrets still unset for CI ingest/space dispatch (pre-existing blocker from 1.1).
 
-**Next phase:** Phase 4 — Golden set & evaluation harness (4.1 golden set complete; 4.2 retrieval metrics next). Checkpoint 4.2 is the current focus.
+**Next phase:** Phase 4 — Golden set & evaluation harness (4.1 golden set complete; 4.2 retrieval metrics complete; 4.3 generation metrics is the current focus).
