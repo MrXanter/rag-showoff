@@ -147,6 +147,7 @@ def make_payload(chunk: dict[str, Any], doc_theme: str) -> str:
         "total_chunks": chunk.get("total_chunks"),
         "token_count": chunk.get("token_count"),
         "char_count": chunk.get("char_count"),
+        "text": chunk.get("text", ""),
         "theme": metadata.get("theme", doc_theme),
         "parser": metadata.get("parser", ""),
     }

@@ -20,6 +20,7 @@ dependencies = [
     "huggingface-hub>=2.8.0",
     "pyarrow>=27.0.0",
     "qdrant-client>=1.8.0",
+    "langchain-core>=0.3",
 ]
 
 [dependency-groups]
