@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T15:34:58.393053Z",
+  "generated_at": "2026-12-25T15:43:17.227249Z",
   "index": "data/index/v1/index.parquet",
   "golden": "evals/golden_set.jsonl",
   "top_k": 5,

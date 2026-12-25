@@ -1,6 +1,6 @@
 # RAG Evaluation Report
 
-Generated: 2026-12-25T15:41:02.314227Z
+Generated: 2026-12-25T16:02:55.456509Z
 
 ## Retrieval ablation
 

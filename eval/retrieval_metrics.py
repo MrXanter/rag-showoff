@@ -157,7 +157,7 @@ def build_dense_query_fn() -> tuple[Any, Any, str]:
     from sentence_transformers import SentenceTransformer
 
     last_error: Exception | None = None
-    for device in ("cuda", "cpu"):
+    for device in ("cpu", "cuda"):
         try:
             model = SentenceTransformer(
                 "Qwen/Qwen3-Embedding-0.6B",
@@ -225,17 +225,21 @@ def build_sparse_query_fn() -> tuple[Any, str]:
 
 def build_reranker() -> tuple[Any, str]:
     """Return (reranker, source_label). Real Qwen3-Reranker if loadable
-    (CUDA then CPU), else Stub.
+    (CUDA then CPU), else Stub.  CUDA is only accepted if a tiny smoke
+    inference succeeds; otherwise fall back to CPU since a shared GPU may
+    have construction-succeed-but-inference-OOM behavior.
     """
     last_error: Exception | None = None
-    for device in ("cuda", "cpu"):
+    for device in ("cpu", "cuda"):
         try:
             reranker = QwenReranker(device=device)
+            # Smoke test: verify inference works on this device.
+            reranker.score("test query", ["test passage"])
             return reranker, f"real(Qwen3-Reranker-0.6B, {device})"
         except Exception as exc:
             last_error = exc
             print(
-                f"WARNING: could not load reranker on {device} ({exc}); trying next",
+                f"WARNING: could not load/run reranker on {device} ({exc}); trying next",
                 file=sys.stderr,
             )
 

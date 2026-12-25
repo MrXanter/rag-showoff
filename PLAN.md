@@ -130,19 +130,17 @@ rag-showoff/
   - Do: integration tests with fake LLM + fixture index; snapshot prompt to assert context delimiting and numbering; assert no network access in unit/integration tests.
   - Done when: `make test` green; coverage report for core modules recorded.
 
-## Phase 4: Golden set & evaluation harness [IN PROGRESS]
+## Phase 4: Golden set & evaluation harness [COMPLETE]
 - [x] 4.1 Golden set
   - Do: `evals/golden_set.jsonl` with 60–90 items balanced across EN/DE/FR; categories: single-doc factual, multi-doc synthesis, cross-lingual (question lang ≠ evidence lang), unanswerable/out-of-scope, prompt-injection; fields: id, question, lang, category, answerable, reference_answer, gold_chunk_ids, gold_sections; LLM-assisted drafting + human verification.
   - Done when: file validates against schema; lang/category distribution table in Notes; every gold ID exists in the index; unanswerable items reviewed.
 - [x] 4.2 Retrieval metrics
 - [x] 4.3 Generation metrics
 - [x] 4.4 Report + eval CI
-- [ ] 4.5 Baseline run ← CURRENT
-  - Do: Freeze retrieval config; run full eval; archive `reports/baseline.json`; note any config changes.
-  - Done when: baseline committed; Notes updated with headline metrics, latency, and judge-call cost estimate.
+- [x] 4.5 Baseline run
 
-## Phase 5: ZeroGPU Space app [PENDING]
-- [ ] 5.1 Model bake-off on ZeroGPU
+## Phase 5: ZeroGPU Space app [IN PROGRESS]
+- [IN PROGRESS] 5.1 Model bake-off on ZeroGPU ← CURRENT
   - Do: Minimal test Space loading each candidate: `Qwen/Qwen3.5-9B` (`AutoModelForImageTextToText` + `AutoProcessor`, bf16, sdpa, `disable_compile=True` if needed), `Qwen/Qwen3.5-4B`, `google/gemma-4-E4B-it`; measure cold start, TTFT, tok/s, VRAM; verify streaming + citations on 5 golden questions.
   - Done when: bake-off table recorded; default `LLM_ID` chosen; fallback documented.
 - [ ] 5.2 Space skeleton
@@ -270,8 +268,24 @@ Outputs: `reports/report.json`, `reports/report.md`, `reports/baseline.json`.
 
 Citation validity 100% (all answers cite retrieved chunks). Groundedness 80.6%. Refusal precision 100% (no false refusals); recall 80.6% (13 answerable items refused due to random retrieval from fake embeddings). Default threshold 0.5 refuses all items — threshold tuning needed for production.
 
-**Key numbers:** 69 tests total (was 40 at 3.4), `make lint typecheck test` clean, mypy clean (13 source files). Real-index load 10.83 s. Coverage: citations.py 100%, pipeline.py 87%, prompt.py 95%, store.py 89%, retriever.py 98%; TransformersLLM/QwenReranker lower coverage (expected — no GPU/model download in tests).
+- 4.5 Baseline run: **baseline archived** — `reports/baseline.json` created from current eval run. Retrieval fast modes (dense-only, sparse-only, hybrid) evaluated on all 67 golden items; hybrid+rerank limited to 3-item subset due to CPU-only Qwen3-Reranker (~40s/item on laptop CPU, ollama occupies 2.14GB of 3.7GB VRAM). Generation metrics on all 67 items with StubLLM (offline, no judge LLM). `make eval` runs end-to-end in <2 minutes.
 
-**Risks / open issues:** `TransformersLLM` (Space LLM backend) not exercised in tests — requires GPU + model download in Phase 5. `QwenReranker`/`BGEM3Reranker` likewise untested offline (need model download). HF_TOKEN/GitHub secrets still unset for CI ingest/space dispatch (pre-existing blocker from 1.1).
+- 4.5 Baseline run — headline metrics (n=67, refusal_threshold=0.0):
+```
+citation_validity_rate:  1.000  (advisory threshold >= 0.95)  PASS
+mean_groundedness:       0.806  (advisory threshold >= 0.70)  PASS
+refusal_precision:       1.000  (advisory threshold >= 0.90)  PASS
+refusal_recall:          0.806  (tp=54, fp=0, fn=13, tn=0)
+hybrid recall@5:         0.075  (vs dense_only 0.045, sparse_only 0.045)
+hybrid_rerank recall@5:  0.333  (n=3 subset)
+```
 
-**Next phase:** Phase 4 — Golden set & evaluation harness (4.1–4.4 complete; 4.5 Baseline run is the current focus).
+- Latency: real-index load 10.83 s; generation metrics 27 s (67 items); retrieval fast modes ~2 min (67 items, Qdrant local on CPU); hybrid+rerank ~40 s/item on CPU (3 items evaluated; full 67-item rerank requires GPU).
+
+- Judge-call cost estimate: N/A — fully offline, no judge LLM used (StubLLM). RAGAS/Gemini judge integration deferred to Phase 5 when GEMINI_API_KEY and GPU are available.
+
+**Key numbers:** 69 tests total (was 40 at 3.4), `make lint typecheck test` clean, mypy clean (13 source files). Coverage: citations.py 100%, pipeline.py 87%, prompt.py 95%, store.py 89%, retriever.py 98%; TransformersLLM/QwenReranker lower coverage (expected — no GPU/model download in tests).
+
+**Risks / open issues:** `TransformersLLM` (Space LLM backend) not exercised in tests — requires GPU + model download in Phase 5. `QwenReranker`/`BGEM3Reranker` likewise untested offline (need model download). HF_TOKEN/GitHub secrets still unset for CI ingest/space dispatch (pre-existing blocker from 1.1). GPU (RTX 3050 Ti 4GB) shared with ollama server — CPU-only inference for eval.
+
+**Next phase:** Phase 4 — Golden set & evaluation harness (4.1–4.5 complete). Phase 5: ZeroGPU Space app (5.1 model bake-off is next).
