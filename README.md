@@ -1,32 +1,47 @@
 # rag-showoff
 
-Multilingual (EN/DE/FR) EU legal/policy RAG Q&A demo on a free Hugging Face
-ZeroGPU Gradio Space: offline ingestion → versioned Qdrant index artifact →
-grounded, cited answers with hybrid retrieval + reranking, evaluated via
-offline generation metrics and CI/CD-deployed from GitHub.
+> Multilingual (EN/DE/FR) EU legal/policy RAG Q&A demo running on a free Hugging Face ZeroGPU Gradio Space: offline ingestion → versioned Qdrant index artifact → grounded, cited answers with hybrid retrieval + reranking, evaluated via offline generation metrics and CI/CD-deployed from GitHub.
 
-**Live Space:** https://huggingface.co/spaces/MrXanter/rag-showoff
-**Index Dataset:** https://huggingface.co/datasets/MrXanter/rag-showoff-index
-**GitHub:** https://github.com/MrXanter/rag-showoff
+**🔗 Live Space:** https://huggingface.co/spaces/MrXanter/rag-showoff  
+**📊 Index Dataset:** https://huggingface.co/datasets/MrXanter/rag-showoff-index  
+**💻 GitHub:** https://github.com/MrXanter/rag-showoff  
+**🔗 CI:** https://github.com/MrXanter/rag-showoff/actions
+
+## Contents
+
+- [Problem statement](#problem-statement)
+- [Architecture](#architecture)
+- [Pipeline (per question)](#pipeline-per-question)
+- [Stack rationale](#stack-rationale)
+- [Demo assets](#demo-assets)
+- [Evaluation](#evaluation)
+- [Latency & cost numbers](#latency--cost-numbers)
+- [Local development](#local-development)
+- [Configuration](#configuration)
+- [Limitations](#limitations)
+- [Security](#security)
+- [Links](#links)
 
 ---
 
 ## Problem statement
 
-EU law (GDPR, AI Act, e-Commerce Directive, etc.) is published in multiple
-languages, but citizens and professionals often need answers in a language
-different from the source document. `rag-showoff` demonstrates a multilingual
-retrieval-augmented Q&A system over 36 EU legal/policy documents, each
-available in English, German, and French (108 language variants, ~49 MB raw,
-26,679 indexed chunks).
+EU law (GDPR, AI Act, e-Commerce Directive, etc.) is published in multiple languages, but citizens and professionals often need answers in a language different from the source document.
 
-Key properties:
+`rag-showoff` demonstrates a multilingual retrieval-augmented Q&A system over:
 
-- **Grounded**: every answer cites the source chunks it relies on (`[1]`, `[2]`, ...), with programmatic citation validation.
-- **Multilingual**: questions in EN/DE/FR are answered in the same language, with evidence potentially retrieved from any language variant.
-- **Refusal-aware**: if no retrieved chunk passes the rerank threshold, the system refuses rather than hallucinating.
-- **Offline-first**: ingestion runs locally; the Space loads a versioned index artifact from the Hugging Face Hub at boot.
-- **Evaluated**: a 70-item golden set with retrieval ablations and generation metrics, run in CI.
+- **36** EU legal/policy documents
+- **3** languages each (EN / DE / FR) → 108 language variants
+- **~49 MB** raw text
+- **26,679** indexed chunks
+
+### Key properties
+
+- **Grounded** — every answer cites the source chunks it relies on (`[1]`, `[2]`, …), with programmatic citation validation.
+- **Multilingual** — questions in EN/DE/FR are answered in the same language, with evidence potentially retrieved from any language variant.
+- **Refusal-aware** — if no retrieved chunk passes the rerank threshold, the system refuses rather than hallucinating.
+- **Offline-first** — ingestion runs locally; the Space loads a versioned index artifact from the Hugging Face Hub at boot.
+- **Evaluated** — a 70-item golden set with retrieval ablations and generation metrics, run in CI.
 
 ---
 
@@ -65,14 +80,14 @@ flowchart TD
     style Eval fill:#fff3e0,stroke:#333
 ```
 
-**Pipeline (per question):**
+### Pipeline (per question)
 
-1. Query embedded into dense (Qwen3-Embedding-0.6B) and sparse (FastEmbed BM25) vectors.
-2. Hybrid retrieval in Qdrant `:memory:` with RRF fusion over dense + sparse prefetch.
-3. Cross-encoder reranking with Qwen3-Reranker-0.6B.
-4. Refusal check: if best rerank score < 0.5, refuse without an LLM call.
-5. Grounded generation with Qwen3.5-4B (4-bit nf4) over `<context>`-delimited, numbered chunks.
-6. Citation validation: every `[n]` must resolve to a real chunk; unanswerable → refusal.
+1. **Embed** — query embedded into dense (Qwen3-Embedding-0.6B) and sparse (FastEmbed BM25) vectors.
+2. **Retrieve** — hybrid retrieval in Qdrant `:memory:` with RRF fusion over dense + sparse prefetch.
+3. **Rerank** — cross-encoder reranking with Qwen3-Reranker-0.6B.
+4. **Refuse-check** — if best rerank score < 0.5, refuse without an LLM call.
+5. **Generate** — grounded generation with Qwen3.5-4B (4-bit nf4) over `<context>`-delimited, numbered chunks.
+6. **Validate citations** — every `[n]` must resolve to a real chunk; unanswerable → refusal.
 
 ---
 
@@ -80,13 +95,13 @@ flowchart TD
 
 | Layer | Choice | Why |
 |-------|--------|-----|
-| Hosting | Hugging Face ZeroGPU Gradio Space | Free tier (T4, 16 GB), Gradio SDK only, module-scope CUDA loading |
+| Hosting | Hugging Face ZeroGPU Gradio Space | Free tier (T4, 16 GB), Gradio SDK only |
 | Embedding | Qwen/Qwen3-Embedding-0.6B | 64.33 MTEB multilingual (beats BGE-M3 59.56 at same size), Apache 2.0, 1024-d |
-| Sparse retrieval | FastEmbed Qdrant/bm25 | BM25 with Qdrant `Modifier.IDF`, CPU, no GPU needed |
+| Sparse retrieval | FastEmbed BM25 | CPU, no GPU needed |
 | Vector store | Qdrant `:memory:` | Named dense + sparse vectors, RRF fusion, payload filters |
 | Reranker | Qwen/Qwen3-Reranker-0.6B | MMTEB-R 66.36, generative yes/no logit → sigmoid score |
-| LLM | Qwen/Qwen3.5-4B (4-bit nf4) | Best quality/speed/VRAM trade-off on T4 (5.1 bake-off) |
-| UI | Gradio 6 + ZeroGPU | Streaming markdown, custom theme, sources/debug/about tabs |
+| LLM | Qwen/Qwen3.5-4B (4-bit nf4) | Best quality/speed/VRAM trade-off on T4 |
+| UI | Gradio 6 + ZeroGPU | Streaming markdown, custom theme |
 | Evaluation | RAGAS 0.4.4 + Gemini judge | Collections API, offline StubLLM for local CI |
 | Packaging | `uv` + Python 3.12 | Fast, locked dependencies, reproducible builds |
 
@@ -94,9 +109,7 @@ flowchart TD
 
 ## Demo assets
 
-Full example set with reference answers and verification steps:
-[`docs/demo_queries.md`](docs/demo_queries.md). Screenshot/GIF capture guide:
-[`docs/screenshots.md`](docs/screenshots.md) (live capture pending).
+Full example set with reference answers and verification steps: [`docs/demo_queries.md`](docs/demo_queries.md). Screenshot/GIF capture guide: [`docs/screenshots.md`](docs/screenshots.md) (live capture pending).
 
 | Lang | Example query | Expected citation (gold chunk / section) |
 |------|---------------|------------------------------------------|
@@ -108,9 +121,9 @@ Full example set with reference answers and verification steps:
 
 ## Evaluation
 
-Golden set: 70 items (EN=24, DE=23, FR=23), categories: single-doc factual (56), multi-doc synthesis (5), cross-lingual (3), unanswerable (3), prompt-injection (3).
+Golden set: **70 items** (EN=24, DE=23, FR=23). Categories: single-doc factual (56), multi-doc synthesis (5), cross-lingual (3), unanswerable (3), prompt-injection (3).
 
-Retrieval ablation (67 items, CPU):
+### Retrieval ablation (67 items, CPU)
 
 | mode | recall@5 | recall@10 | MRR@10 | nDCG@10 | items |
 |------|----------|-----------|--------|---------|-------|
@@ -119,7 +132,7 @@ Retrieval ablation (67 items, CPU):
 | hybrid | 0.075 | 0.119 | 0.040 | 0.059 | 67 |
 | hybrid+rerank (n=3) | 0.333 | 0.333 | 0.167 | 0.210 | 3 |
 
-Generation metrics (67 items, StubLLM offline):
+### Generation metrics (67 items, StubLLM offline)
 
 | metric | value | threshold | status |
 |--------|-------|-----------|--------|
@@ -146,6 +159,8 @@ Hybrid (RRF fusion) outperforms dense-only and sparse-only; the Qwen3-Reranker-0
 | gemma-4-E4B-it (bf16) VRAM | 17.8 GB |
 | ZeroGPU quota per signed-in visitor | ~5 min/day |
 | ZeroGPU quota per unauthenticated caller | 2 min/day |
+
+> **Hardware note:** local ingestion and embedding were run on a laptop (AMD Ryzen 5 5600H, NVIDIA RTX 3050 Ti 4 GB VRAM, 32 GB RAM). The live Space runs on Hugging Face ZeroGPU (T4, 16 GB VRAM).
 
 ---
 
