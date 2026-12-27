@@ -75,6 +75,16 @@ from transformers import (
 
 logger = logging.getLogger(__name__)
 
+# ZeroGPU: use spaces.GPU on the Space, no-op locally for dev/testing.
+# All CUDA operations must run inside this decorator so ZeroGPU's PyTorch
+# emulation can intercept them (otherwise: "Low-level CUDA init reached").
+if spaces is not None:
+    GPU_DECORATOR = spaces.GPU
+else:
+    def _no_op_gpu(fn):
+        return fn
+    GPU_DECORATOR = _no_op_gpu
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Config (mirrors src/rag_showoff/config.py, pinned for the Space)
 # ──────────────────────────────────────────────────────────────────────────────
@@ -310,10 +320,13 @@ def embed_sparse(text: str) -> SparseVector:
 
 
 def load_gpu_models() -> None:
-    """Load LLM (4-bit) + reranker onto the GPU."""
+    """Load LLM (4-bit) + reranker onto the GPU.
+
+    Safe to call repeatedly: ZeroGPU releases the GPU between
+    ``@spaces.GPU`` calls, moving module-level tensors to CPU. We always
+    ensure models are on CUDA before returning so subsequent calls work.
+    """
     global _llm, _llm_tokenizer, _reranker_model, _reranker_tokenizer, _gpu_models_loaded
-    if _gpu_models_loaded:
-        return
 
     logger.info("Loading GPU models (LLM 4-bit + reranker) ...")
 
@@ -330,33 +343,38 @@ def load_gpu_models() -> None:
             stderr=subprocess.DEVNULL,
         )
 
-    _llm_tokenizer = AutoTokenizer.from_pretrained(
-        LLM_ID, revision=LLM_REVISION, trust_remote_code=True
-    )
-    _llm_tokenizer.pad_token = _llm_tokenizer.eos_token
+    if _llm_tokenizer is None:
+        _llm_tokenizer = AutoTokenizer.from_pretrained(
+            LLM_ID, revision=LLM_REVISION, trust_remote_code=True
+        )
+        _llm_tokenizer.pad_token = _llm_tokenizer.eos_token
 
-    _llm = AutoModelForCausalLM.from_pretrained(
-        LLM_ID,
-        revision=LLM_REVISION,
-        trust_remote_code=True,
-        quantization_config=BNB_4BIT_CONFIG,
-        attn_implementation="sdpa",
-    )
+    if _llm is None:
+        _llm = AutoModelForCausalLM.from_pretrained(
+            LLM_ID,
+            revision=LLM_REVISION,
+            trust_remote_code=True,
+            quantization_config=BNB_4BIT_CONFIG,
+            attn_implementation="sdpa",
+        )
+    # Always move to CUDA: ZeroGPU may have moved tensors to CPU between calls.
     _llm = _llm.to("cuda")
     _llm.eval()
 
-    _reranker_tokenizer = AutoTokenizer.from_pretrained(
-        RERANKER_ID, revision=RERANKER_REVISION, trust_remote_code=True
-    )
-    _reranker_tokenizer.pad_token = _reranker_tokenizer.eos_token
+    if _reranker_tokenizer is None:
+        _reranker_tokenizer = AutoTokenizer.from_pretrained(
+            RERANKER_ID, revision=RERANKER_REVISION, trust_remote_code=True
+        )
+        _reranker_tokenizer.pad_token = _reranker_tokenizer.eos_token
 
-    _reranker_model = AutoModelForCausalLM.from_pretrained(
-        RERANKER_ID,
-        revision=RERANKER_REVISION,
-        trust_remote_code=True,
-        torch_dtype=torch.float16,
-        attn_implementation="sdpa",
-    )
+    if _reranker_model is None:
+        _reranker_model = AutoModelForCausalLM.from_pretrained(
+            RERANKER_ID,
+            revision=RERANKER_REVISION,
+            trust_remote_code=True,
+            torch_dtype=torch.float16,
+            attn_implementation="sdpa",
+        )
     _reranker_model = _reranker_model.to("cuda")
     _reranker_model.eval()
 
@@ -748,6 +766,7 @@ def _rerank(
     return kept, kept_scores, top_score
 
 
+@GPU_DECORATOR
 def stream_answer(
     question: str,
     lang: str | None,

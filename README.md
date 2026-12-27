@@ -50,7 +50,7 @@ flowchart TD
         J --> K[Qwen3-Reranker-0.6B]
         K --> L[Refusal check: threshold 0.5]
         L --> M[Qwen3.5-4B 4-bit nf4<br/>grounded generation + citations]
-        M --> N[[n] citations + validation]
+        M --> N["[n] citations + validation"]
     end
 
     subgraph Eval["Offline evaluation (GitHub Actions)"]
