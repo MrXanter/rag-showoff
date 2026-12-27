@@ -7,6 +7,8 @@
 **💻 GitHub:** https://github.com/MrXanter/rag-showoff  
 **🔗 CI:** https://github.com/MrXanter/rag-showoff/actions
 
+> **💻 Built on low-end hardware, optimized for it.** Local ingestion and embedding ran on a laptop: AMD Ryzen 5 5600H (12-core), NVIDIA RTX 3050 Ti Laptop GPU (4 GB VRAM), 32 GB RAM. The live Space runs on Hugging Face ZeroGPU (T4, 16 GB VRAM). Every model and batch size was chosen to fit within these constraints — no datacenter GPU required.
+
 ## Contents
 
 - [Problem statement](#problem-statement)
