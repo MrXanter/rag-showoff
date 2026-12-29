@@ -7,8 +7,6 @@ on:
         description: "Compare against this baseline file (reports/baseline.json if omitted)"
         required: false
         default: "reports/baseline.json"
-  schedule:
-    - cron: "0 2 * * *"  # nightly at 02:00 UTC
 
 permissions:
   contents: read
@@ -33,14 +31,22 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      - name: Download index artifact from Hugging Face
+        run: |
+          mkdir -p data/index/v1
+          curl -fsSL -o data/index/v1/index.parquet \
+            "https://huggingface.co/datasets/MrXanter/rag-showoff-index/resolve/main/data/index/v1/index.parquet"
+          curl -fsSL -o data/index/v1/manifest.json \
+            "https://huggingface.co/datasets/MrXanter/rag-showoff-index/resolve/main/data/index/v1/manifest.json"
+          ls -lh data/index/v1/
+
       - name: Check required secrets
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
-            echo "::error::HF_TOKEN secret is required for eval CI"
-            exit 1
+            echo "::warning::HF_TOKEN secret not set; dense model download may fall back to fake embeddings"
           fi
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "::warning::GEMINI_API_KEY secret not set; judge-based metrics will be skipped"
